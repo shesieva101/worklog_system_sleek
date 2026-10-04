@@ -1,0 +1,1208 @@
+{
+  "priya@sievanetworks2.com": {
+    "rows": [
+      {
+        "Dt": "2026-08-11",
+        "Client": "Internal tooling",
+        "Task": "Shipped the retry logic on the sync job; started alerting rules.",
+        "Hrs": "8",
+        "Progress": "Done",
+        "Summary": "Shipped the retry logic on the sync job; started alerting rules"
+      },
+      {
+        "Dt": "2026-08-12",
+        "Client": "Internal tooling",
+        "Task": "Rewrote the queue consumer to handle partial failures.",
+        "Hrs": "8",
+        "Progress": "Done",
+        "Summary": "Rewrote the queue consumer to handle partial failures"
+      },
+      {
+        "Dt": "2026-08-13",
+        "Client": "Internal tooling",
+        "Task": "Paired with Vikram on the export bug, found the root cause.",
+        "Hrs": "8",
+        "Progress": "Done",
+        "Summary": "Paired with Vikram on the export bug, found the root cause"
+      },
+      {
+        "Dt": "2026-08-14",
+        "Client": "Internal tooling",
+        "Task": "Alerting dashboards built and wired to the on-call rota.",
+        "Hrs": "8",
+        "Progress": "Done",
+        "Summary": "Alerting dashboards built and wired to the on-call rota"
+      },
+      {
+        "Dt": "2026-08-17",
+        "Client": "Internal tooling",
+        "Task": "Cut the nightly job runtime from 40 minutes to 9.",
+        "Hrs": "8",
+        "Progress": "Done",
+        "Summary": "Cut the nightly job runtime from 40 minutes to 9"
+      },
+      {
+        "Dt": "2026-08-18",
+        "Client": "Internal tooling",
+        "Task": "Reviewed the schema migration and flagged two risks.",
+        "Hrs": "8",
+        "Progress": "Done",
+        "Summary": "Reviewed the schema migration and flagged two risks"
+      },
+      {
+        "Dt": "2026-08-19",
+        "Client": "Internal tooling",
+        "Task": "Wrote the runbook for the sync service.",
+        "Hrs": "8",
+        "Progress": "Done",
+        "Summary": "Wrote the runbook for the sync service"
+      },
+      {
+        "Dt": "2026-08-20",
+        "Client": "Internal tooling",
+        "Task": "Patched the timezone handling in the scheduler.",
+        "Hrs": "8",
+        "Progress": "Done",
+        "Summary": "Patched the timezone handling in the scheduler"
+      },
+      {
+        "Dt": "2026-08-21",
+        "Client": "Internal tooling",
+        "Task": "Load-tested the new endpoint at 5x expected traffic.",
+        "Hrs": "8",
+        "Progress": "Done",
+        "Summary": "Load-tested the new endpoint at 5x expected traffic"
+      },
+      {
+        "Dt": "2026-08-24",
+        "Client": "Internal tooling",
+        "Task": "Cleared the flaky test backlog in CI.",
+        "Hrs": "8",
+        "Progress": "Done",
+        "Summary": "Cleared the flaky test backlog in CI"
+      }
+    ]
+  },
+  "sneha@sievanetworks2.com": {
+    "rows": [
+      {
+        "Day": "2026-08-11",
+        "Module": "Internal tooling",
+        "Work Done": "Worked on internal tooling.",
+        "Time Spent": "8",
+        "State": "Done",
+        "In one line": "Worked on internal tooling"
+      },
+      {
+        "Day": "2026-08-12",
+        "Module": "Internal tooling",
+        "Work Done": "Worked on internal tooling.",
+        "Time Spent": "8",
+        "State": "Done",
+        "In one line": "Worked on internal tooling"
+      },
+      {
+        "Day": "2026-08-13",
+        "Module": "Internal tooling",
+        "Work Done": "Started the config refactor, about a third done.",
+        "Time Spent": "8",
+        "State": "Done",
+        "In one line": "Started the config refactor, about a third done"
+      },
+      {
+        "Day": "2026-08-14",
+        "Module": "Internal tooling",
+        "Work Done": "Worked on internal tooling.",
+        "Time Spent": "8",
+        "State": "Done",
+        "In one line": "Worked on internal tooling"
+      },
+      {
+        "Day": "2026-08-17",
+        "Module": "Internal tooling",
+        "Work Done": "Worked on internal tooling.",
+        "Time Spent": "8",
+        "State": "Done",
+        "In one line": "Worked on internal tooling"
+      },
+      {
+        "Day": "2026-08-18",
+        "Module": "Internal tooling",
+        "Work Done": "Fixed the linting pipeline.",
+        "Time Spent": "8",
+        "State": "Done",
+        "In one line": "Fixed the linting pipeline"
+      },
+      {
+        "Day": "2026-08-19",
+        "Module": "Internal tooling",
+        "Work Done": "Worked on internal tooling.",
+        "Time Spent": "8",
+        "State": "Done",
+        "In one line": "Worked on internal tooling"
+      },
+      {
+        "Day": "2026-08-20",
+        "Module": "Internal tooling",
+        "Work Done": "Worked on internal tooling.",
+        "Time Spent": "8",
+        "State": "Done",
+        "In one line": "Worked on internal tooling"
+      },
+      {
+        "Day": "2026-08-21",
+        "Module": "Internal tooling",
+        "Work Done": "Worked on internal tooling.",
+        "Time Spent": "8",
+        "State": "Done",
+        "In one line": "Worked on internal tooling"
+      },
+      {
+        "Day": "2026-08-24",
+        "Module": "Internal tooling",
+        "Work Done": "Worked on internal tooling.",
+        "Time Spent": "8",
+        "State": "Done",
+        "In one line": "Worked on internal tooling"
+      }
+    ]
+  },
+  "vikram@sievanetworks2.com": {
+    "rows": [
+      {
+        "Date": "2026-08-11",
+        "Project": "Internal tooling",
+        "What was done": "Fixed the CSV export timeout and added a regression test.",
+        "Hours": "8",
+        "Status": "Done",
+        "Today in one line": "Fixed the CSV export timeout and added a regression test"
+      },
+      {
+        "Date": "2026-08-12",
+        "Project": "Internal tooling",
+        "What was done": "Indexed the reporting tables, queries now sub-second.",
+        "Hours": "8",
+        "Status": "Done",
+        "Today in one line": "Indexed the reporting tables, queries now sub-second"
+      },
+      {
+        "Date": "2026-08-13",
+        "Project": "Internal tooling",
+        "What was done": "Upgraded the framework to the latest patch release.",
+        "Hours": "8",
+        "Status": "Done",
+        "Today in one line": "Upgraded the framework to the latest patch release"
+      },
+      {
+        "Date": "2026-08-14",
+        "Project": "Internal tooling",
+        "What was done": "Wrote integration tests for the billing hooks.",
+        "Hours": "8",
+        "Status": "Done",
+        "Today in one line": "Wrote integration tests for the billing hooks"
+      },
+      {
+        "Date": "2026-08-17",
+        "Project": "Internal tooling",
+        "What was done": "Debugged the intermittent 502s on the staging box.",
+        "Hours": "8",
+        "Status": "Done",
+        "Today in one line": "Debugged the intermittent 502s on the staging box"
+      },
+      {
+        "Date": "2026-08-18",
+        "Project": "Internal tooling",
+        "What was done": "Refactored the auth middleware.",
+        "Hours": "8",
+        "Status": "Done",
+        "Today in one line": "Refactored the auth middleware"
+      },
+      {
+        "Date": "2026-08-19",
+        "Project": "Internal tooling",
+        "What was done": "Added pagination to the admin list views.",
+        "Hours": "8",
+        "Status": "Done",
+        "Today in one line": "Added pagination to the admin list views"
+      },
+      {
+        "Date": "2026-08-20",
+        "Project": "Internal tooling",
+        "What was done": "Cleaned up dead code flagged in review.",
+        "Hours": "8",
+        "Status": "Done",
+        "Today in one line": "Cleaned up dead code flagged in review"
+      },
+      {
+        "Date": "2026-08-21",
+        "Project": "Internal tooling",
+        "What was done": "Documented the deployment steps.",
+        "Hours": "8",
+        "Status": "Done",
+        "Today in one line": "Documented the deployment steps"
+      },
+      {
+        "Date": "2026-08-24",
+        "Project": "Internal tooling",
+        "What was done": "Set up the staging data refresh.",
+        "Hours": "8",
+        "Status": "Done",
+        "Today in one line": "Set up the staging data refresh"
+      }
+    ]
+  },
+  "dev@sievanetworks2.com": {
+    "rows": [
+      {
+        "Day": "2026-08-11",
+        "Module": "Billing service",
+        "Work Done": "Migrated the billing service to the new config format.",
+        "Time Spent": "8",
+        "State": "Done",
+        "In one line": "Migrated the billing service to the new config format"
+      },
+      {
+        "Day": "2026-08-12",
+        "Module": "Billing service",
+        "Work Done": "Split the monolith config into per-service files.",
+        "Time Spent": "8",
+        "State": "Done",
+        "In one line": "Split the monolith config into per-service files"
+      },
+      {
+        "Day": "2026-08-13",
+        "Module": "Billing service",
+        "Work Done": "Rotated the service credentials and updated the vault.",
+        "Time Spent": "8",
+        "State": "Done",
+        "In one line": "Rotated the service credentials and updated the vault"
+      },
+      {
+        "Day": "2026-08-14",
+        "Module": "Billing service",
+        "Work Done": "Fixed the currency rounding bug reported by finance.",
+        "Time Spent": "8",
+        "State": "Done",
+        "In one line": "Fixed the currency rounding bug reported by finance"
+      },
+      {
+        "Day": "2026-08-17",
+        "Module": "Billing service",
+        "Work Done": "Added retry handling to the invoice generator.",
+        "Time Spent": "8",
+        "State": "Done",
+        "In one line": "Added retry handling to the invoice generator"
+      },
+      {
+        "Day": "2026-08-18",
+        "Module": "Billing service",
+        "Work Done": "Wrote the reconciliation report query.",
+        "Time Spent": "8",
+        "State": "Done",
+        "In one line": "Wrote the reconciliation report query"
+      },
+      {
+        "Day": "2026-08-19",
+        "Module": "Billing service",
+        "Work Done": "Reviewed Priya's queue consumer changes.",
+        "Time Spent": "8",
+        "State": "Done",
+        "In one line": "Reviewed Priya's queue consumer changes"
+      },
+      {
+        "Day": "2026-08-20",
+        "Module": "Billing service",
+        "Work Done": "Traced a duplicate-charge report, no defect found.",
+        "Time Spent": "8",
+        "State": "Done",
+        "In one line": "Traced a duplicate-charge report, no defect found"
+      },
+      {
+        "Day": "2026-08-21",
+        "Module": "Billing service",
+        "Work Done": "Set up alerting on failed payments.",
+        "Time Spent": "8",
+        "State": "Done",
+        "In one line": "Set up alerting on failed payments"
+      }
+    ]
+  },
+  "rahul@sievanetworks2.com": {
+    "rows": [
+      {
+        "Day": "2026-08-11",
+        "Module": "Airtel migration",
+        "Work Done": "Prepared the VLAN cutover checklist.",
+        "Time Spent": "8",
+        "State": "Done",
+        "In one line": "Prepared the VLAN cutover checklist"
+      },
+      {
+        "Day": "2026-08-12",
+        "Module": "Airtel migration",
+        "Work Done": "Site survey at the Bengaluru POP.",
+        "Time Spent": "8",
+        "State": "Done",
+        "In one line": "Site survey at the Bengaluru POP"
+      },
+      {
+        "Day": "2026-08-13",
+        "Module": "Airtel migration",
+        "Work Done": "Configured the failover pair and tested it.",
+        "Time Spent": "8",
+        "State": "Done",
+        "In one line": "Configured the failover pair and tested it"
+      },
+      {
+        "Day": "2026-08-14",
+        "Module": "Airtel migration",
+        "Work Done": "Walked the client through the rollback plan.",
+        "Time Spent": "8",
+        "State": "Done",
+        "In one line": "Walked the client through the rollback plan"
+      },
+      {
+        "Day": "2026-08-17",
+        "Module": "Airtel migration",
+        "Work Done": "Documented the current topology.",
+        "Time Spent": "8",
+        "State": "Done",
+        "In one line": "Documented the current topology"
+      },
+      {
+        "Day": "2026-08-18",
+        "Module": "Airtel migration",
+        "Work Done": "Tested the new firmware on the lab switches.",
+        "Time Spent": "8",
+        "State": "Done",
+        "In one line": "Tested the new firmware on the lab switches"
+      },
+      {
+        "Day": "2026-08-19",
+        "Module": "Airtel migration",
+        "Work Done": "Raised the change request for the cutover window.",
+        "Time Spent": "8",
+        "State": "Done",
+        "In one line": "Raised the change request for the cutover window"
+      },
+      {
+        "Day": "2026-08-20",
+        "Module": "Airtel migration",
+        "Work Done": "Still blocked on VLAN approval from the client.",
+        "Time Spent": "7.5",
+        "State": "Blocked",
+        "In one line": "Still blocked on VLAN approval from the client"
+      },
+      {
+        "Day": "2026-08-21",
+        "Module": "Airtel migration",
+        "Work Done": "Still blocked on VLAN approval from the client.",
+        "Time Spent": "7.5",
+        "State": "Blocked",
+        "In one line": "Still blocked on VLAN approval from the client"
+      },
+      {
+        "Day": "2026-08-24",
+        "Module": "Airtel migration",
+        "Work Done": "Blocked on VLAN config approval since Tuesday. Ticket #4412, chased twice. Wrote up the rollback plan and tested it on staging.",
+        "Time Spent": "7.5",
+        "State": "Blocked",
+        "In one line": "Still blocked on VLAN approval \u2014 documented the rollback instead"
+      }
+    ]
+  },
+  "lakshmi@sievanetworks2.com": {
+    "grid": [
+      [
+        ""
+      ],
+      [
+        "Work Log"
+      ],
+      [
+        "08-21-2026 Friday"
+      ],
+      [
+        "9:00 PM to 5:00 AM (IST)"
+      ],
+      [
+        "SL no",
+        "Activity",
+        "Notes",
+        "",
+        "",
+        "Duration",
+        "Total Hours"
+      ],
+      [
+        "1",
+        "Chennai link baseline",
+        "latency across all circuits",
+        "",
+        "",
+        "8",
+        "8"
+      ],
+      [
+        ""
+      ],
+      [
+        "24/08/26  8:00pm- 25/08/26 4:00am"
+      ],
+      [
+        "SL No.",
+        "Activity",
+        "Notes",
+        "Time Taken"
+      ],
+      [
+        "1",
+        "Traced intermittent packet loss",
+        "faulty SFP module",
+        "5"
+      ],
+      [
+        "2",
+        "Raised replacement request",
+        "ETA Thursday",
+        "3"
+      ]
+    ]
+  },
+  "imran@sievanetworks2.com": {
+    "rows": [
+      {
+        "Dt": "2026-08-11",
+        "Client": "Security",
+        "Task": "Firewall rule audit, 40 of 120 rules reviewed.",
+        "Hrs": "8",
+        "Progress": "Done",
+        "Summary": "Firewall rule audit, 40 of 120 rules reviewed"
+      },
+      {
+        "Dt": "2026-08-12",
+        "Client": "Security",
+        "Task": "Removed 14 stale rules after sign-off.",
+        "Hrs": "8",
+        "Progress": "Done",
+        "Summary": "Removed 14 stale rules after sign-off"
+      },
+      {
+        "Dt": "2026-08-13",
+        "Client": "Security",
+        "Task": "Patched the VPN concentrators.",
+        "Hrs": "8",
+        "Progress": "Done",
+        "Summary": "Patched the VPN concentrators"
+      },
+      {
+        "Dt": "2026-08-14",
+        "Client": "Security",
+        "Task": "Reviewed the pen-test findings with the vendor.",
+        "Hrs": "8",
+        "Progress": "Done",
+        "Summary": "Reviewed the pen-test findings with the vendor"
+      },
+      {
+        "Dt": "2026-08-17",
+        "Client": "Security",
+        "Task": "Rotated the admin credentials across network kit.",
+        "Hrs": "8",
+        "Progress": "Done",
+        "Summary": "Rotated the admin credentials across network kit"
+      },
+      {
+        "Dt": "2026-08-18",
+        "Client": "Security",
+        "Task": "Set up log shipping to the SIEM.",
+        "Hrs": "8",
+        "Progress": "Done",
+        "Summary": "Set up log shipping to the SIEM"
+      },
+      {
+        "Dt": "2026-08-19",
+        "Client": "Security",
+        "Task": "Blocked the phishing domains reported by support.",
+        "Hrs": "8",
+        "Progress": "Done",
+        "Summary": "Blocked the phishing domains reported by support"
+      },
+      {
+        "Dt": "2026-08-20",
+        "Client": "Security",
+        "Task": "Documented the firewall change process.",
+        "Hrs": "8",
+        "Progress": "Done",
+        "Summary": "Documented the firewall change process"
+      },
+      {
+        "Dt": "2026-08-21",
+        "Client": "Security",
+        "Task": "Tested the backup restore for network configs.",
+        "Hrs": "8",
+        "Progress": "Done",
+        "Summary": "Tested the backup restore for network configs"
+      },
+      {
+        "Dt": "2026-08-24",
+        "Client": "Security",
+        "Task": "Ran the access review for privileged accounts.",
+        "Hrs": "8",
+        "Progress": "Done",
+        "Summary": "Ran the access review for privileged accounts"
+      }
+    ]
+  },
+  "divya@sievanetworks2.com": {
+    "unreadable": true,
+    "reason": "no access \u2014 the folder or sharing is not set up"
+  },
+  "arun@sievanetworks2.com": {
+    "rows": [
+      {
+        "Dt": "2026-08-11",
+        "Client": "Client support",
+        "Task": "Cleared the weekend queue, 11 tickets, 2 escalations.",
+        "Hrs": "8",
+        "Progress": "Done",
+        "Summary": "Cleared the weekend queue, 11 tickets, 2 escalations"
+      },
+      {
+        "Dt": "2026-08-12",
+        "Client": "Client support",
+        "Task": "Handled 14 tickets; drafted the billing FAQ update.",
+        "Hrs": "8",
+        "Progress": "Done",
+        "Summary": "Handled 14 tickets; drafted the billing FAQ update"
+      },
+      {
+        "Dt": "2026-08-13",
+        "Client": "Client support",
+        "Task": "Resolved the Sterling Corp escalation, root cause was DNS.",
+        "Hrs": "8",
+        "Progress": "Done",
+        "Summary": "Resolved the Sterling Corp escalation, root cause was DNS"
+      },
+      {
+        "Dt": "2026-08-14",
+        "Client": "Client support",
+        "Task": "Covered the late shift, 9 tickets, no escalations.",
+        "Hrs": "8",
+        "Progress": "Done",
+        "Summary": "Covered the late shift, 9 tickets, no escalations"
+      },
+      {
+        "Dt": "2026-08-17",
+        "Client": "Client support",
+        "Task": "Chased three overdue vendor RMAs, two now shipped.",
+        "Hrs": "8",
+        "Progress": "Done",
+        "Summary": "Chased three overdue vendor RMAs, two now shipped"
+      },
+      {
+        "Dt": "2026-08-18",
+        "Client": "Client support",
+        "Task": "Triaged the overnight alerts and closed 6 duplicates.",
+        "Hrs": "8",
+        "Progress": "Done",
+        "Summary": "Triaged the overnight alerts and closed 6 duplicates"
+      },
+      {
+        "Dt": "2026-08-19",
+        "Client": "Client support",
+        "Task": "Onboarded the new support tooling for the team.",
+        "Hrs": "",
+        "Progress": "Done",
+        "Summary": "Onboarded the new support tooling for the team"
+      },
+      {
+        "Dt": "2026-08-20",
+        "Client": "Client support",
+        "Task": "Wrote up the recurring billing question for the KB.",
+        "Hrs": "",
+        "Progress": "Done",
+        "Summary": "Wrote up the recurring billing question for the KB"
+      },
+      {
+        "Dt": "2026-08-21",
+        "Client": "Client support",
+        "Task": "Handled 17 tickets, heavy morning.",
+        "Hrs": "",
+        "Progress": "Done",
+        "Summary": "Handled 17 tickets, heavy morning"
+      },
+      {
+        "Dt": "2026-08-24",
+        "Client": "Client support",
+        "Task": "Shadowed Rohit on the Vertex onboarding call.",
+        "Hrs": "",
+        "Progress": "Done",
+        "Summary": "Shadowed Rohit on the Vertex onboarding call"
+      }
+    ]
+  },
+  "meera@sievanetworks2.com": {
+    "rows": [
+      {
+        "Day": "2026-08-11",
+        "Module": "Client support",
+        "Work Done": "Handled 12 tickets, mostly billing questions.",
+        "Time Spent": "8",
+        "State": "Done",
+        "In one line": "Handled 12 tickets, mostly billing questions"
+      },
+      {
+        "Day": "2026-08-12",
+        "Module": "Client support",
+        "Work Done": "Updated the FAQ and closed the duplicate tickets.",
+        "Time Spent": "8",
+        "State": "Done",
+        "In one line": "Updated the FAQ and closed the duplicate tickets"
+      },
+      {
+        "Day": "2026-08-13",
+        "Module": "Client support",
+        "Work Done": "Escalated two connectivity issues to Network Ops.",
+        "Time Spent": "8",
+        "State": "Done",
+        "In one line": "Escalated two connectivity issues to Network Ops"
+      },
+      {
+        "Day": "2026-08-14",
+        "Module": "Client support",
+        "Work Done": "Covered the early shift.",
+        "Time Spent": "8",
+        "State": "Done",
+        "In one line": "Covered the early shift"
+      },
+      {
+        "Day": "2026-08-17",
+        "Module": "Client support",
+        "Work Done": "Ran the customer callback list.",
+        "Time Spent": "8",
+        "State": "Done",
+        "In one line": "Ran the customer callback list"
+      },
+      {
+        "Day": "2026-08-18",
+        "Module": "Client support",
+        "Work Done": "Tidied the ticket tags for reporting.",
+        "Time Spent": "8",
+        "State": "Done",
+        "In one line": "Tidied the ticket tags for reporting"
+      },
+      {
+        "Day": "2026-08-19",
+        "Module": "Client support",
+        "Work Done": "Handled 15 tickets including one P1.",
+        "Time Spent": "8",
+        "State": "Done",
+        "In one line": "Handled 15 tickets including one P1"
+      }
+    ]
+  },
+  "rohit@sievanetworks2.com": {
+    "rows": [
+      {
+        "Date": "2026-08-11",
+        "Project": "Client support",
+        "What was done": "Ran the new-client onboarding call for Vertex.",
+        "Hours": "8",
+        "Status": "Done",
+        "Today in one line": "Ran the new-client onboarding call for Vertex"
+      },
+      {
+        "Date": "2026-08-12",
+        "Project": "Client support",
+        "What was done": "Handled 13 tickets and updated three KB articles.",
+        "Hours": "8",
+        "Status": "Done",
+        "Today in one line": "Handled 13 tickets and updated three KB articles"
+      },
+      {
+        "Date": "2026-08-13",
+        "Project": "Client support",
+        "What was done": "Investigated the recurring login failures.",
+        "Hours": "8",
+        "Status": "Done",
+        "Today in one line": "Investigated the recurring login failures"
+      },
+      {
+        "Date": "2026-08-14",
+        "Project": "Client support",
+        "What was done": "Prepared the monthly support summary.",
+        "Hours": "8",
+        "Status": "Done",
+        "Today in one line": "Prepared the monthly support summary"
+      },
+      {
+        "Date": "2026-08-17",
+        "Project": "Client support",
+        "What was done": "Covered for Meera on the late shift.",
+        "Hours": "8",
+        "Status": "Done",
+        "Today in one line": "Covered for Meera on the late shift"
+      },
+      {
+        "Date": "2026-08-18",
+        "Project": "Client support",
+        "What was done": "Closed out the aged ticket backlog.",
+        "Hours": "8",
+        "Status": "Done",
+        "Today in one line": "Closed out the aged ticket backlog"
+      },
+      {
+        "Date": "2026-08-19",
+        "Project": "Client support",
+        "What was done": "Joined the client QBR as support rep.",
+        "Hours": "8",
+        "Status": "Done",
+        "Today in one line": "Joined the client QBR as support rep"
+      },
+      {
+        "Date": "2026-08-20",
+        "Project": "Client support",
+        "What was done": "Set up the new client's support portal access.",
+        "Hours": "8",
+        "Status": "Done",
+        "Today in one line": "Set up the new client's support portal access"
+      },
+      {
+        "Date": "2026-08-21",
+        "Project": "Client support",
+        "What was done": "Handled 10 tickets, quiet day.",
+        "Hours": "8",
+        "Status": "Done",
+        "Today in one line": "Handled 10 tickets, quiet day"
+      },
+      {
+        "Date": "2026-08-24",
+        "Project": "Client support",
+        "What was done": "Reviewed the escalation paths with Nisha.",
+        "Hours": "8",
+        "Status": "Done",
+        "Today in one line": "Reviewed the escalation paths with Nisha"
+      }
+    ]
+  },
+  "sana@sievanetworks2.com": {
+    "rows": [
+      {
+        "Dt": "2026-08-11",
+        "Client": "Client support",
+        "Task": "Ticket triage plus six knowledge-base articles.",
+        "Hrs": "8",
+        "Progress": "Done",
+        "Summary": "Ticket triage plus six knowledge-base articles"
+      },
+      {
+        "Dt": "2026-08-12",
+        "Client": "Client support",
+        "Task": "Handled 11 tickets and cleared the spam queue.",
+        "Hrs": "8",
+        "Progress": "Done",
+        "Summary": "Handled 11 tickets and cleared the spam queue"
+      },
+      {
+        "Dt": "2026-08-13",
+        "Client": "Client support",
+        "Task": "Rewrote the onboarding guide for new clients.",
+        "Hrs": "8",
+        "Progress": "Done",
+        "Summary": "Rewrote the onboarding guide for new clients"
+      },
+      {
+        "Dt": "2026-08-14",
+        "Client": "Client support",
+        "Task": "Investigated the reporting discrepancy for Sterling.",
+        "Hrs": "8",
+        "Progress": "Done",
+        "Summary": "Investigated the reporting discrepancy for Sterling"
+      },
+      {
+        "Dt": "2026-08-17",
+        "Client": "Client support",
+        "Task": "Covered the weekend on-call.",
+        "Hrs": "8",
+        "Progress": "Done",
+        "Summary": "Covered the weekend on-call"
+      },
+      {
+        "Dt": "2026-08-18",
+        "Client": "Client support",
+        "Task": "Updated the canned responses.",
+        "Hrs": "8",
+        "Progress": "Done",
+        "Summary": "Updated the canned responses"
+      },
+      {
+        "Dt": "2026-08-19",
+        "Client": "Client support",
+        "Task": "Handled 16 tickets, busy morning.",
+        "Hrs": "8",
+        "Progress": "Done",
+        "Summary": "Handled 16 tickets, busy morning"
+      },
+      {
+        "Dt": "2026-08-20",
+        "Client": "Client support",
+        "Task": "Ran the customer satisfaction follow-ups.",
+        "Hrs": "8",
+        "Progress": "Done",
+        "Summary": "Ran the customer satisfaction follow-ups"
+      },
+      {
+        "Dt": "2026-08-21",
+        "Client": "Client support",
+        "Task": "Audited the KB for out-of-date articles.",
+        "Hrs": "8",
+        "Progress": "Done",
+        "Summary": "Audited the KB for out-of-date articles"
+      },
+      {
+        "Dt": "2026-08-24",
+        "Client": "Client support",
+        "Task": "Paired with Arun on the RMA chase.",
+        "Hrs": "8",
+        "Progress": "Done",
+        "Summary": "Paired with Arun on the RMA chase"
+      }
+    ]
+  },
+  "kavya@sievanetworks2.com": {
+    "rows": [
+      {
+        "Day": "2026-08-11",
+        "Module": "Airtel migration",
+        "Work Done": "Sprint planning for the Airtel workstream.",
+        "Time Spent": "8",
+        "State": "Done",
+        "In one line": "Sprint planning for the Airtel workstream"
+      },
+      {
+        "Day": "2026-08-12",
+        "Module": "Airtel migration",
+        "Work Done": "Reforecast the delivery dates after the client change.",
+        "Time Spent": "8",
+        "State": "Done",
+        "In one line": "Reforecast the delivery dates after the client change"
+      },
+      {
+        "Day": "2026-08-13",
+        "Module": "Airtel migration",
+        "Work Done": "Ran the retro and logged the actions.",
+        "Time Spent": "8",
+        "State": "Done",
+        "In one line": "Ran the retro and logged the actions"
+      },
+      {
+        "Day": "2026-08-14",
+        "Module": "Airtel migration",
+        "Work Done": "Updated the resource plan for September.",
+        "Time Spent": "8",
+        "State": "Done",
+        "In one line": "Updated the resource plan for September"
+      },
+      {
+        "Day": "2026-08-17",
+        "Module": "Airtel migration",
+        "Work Done": "Chased sign-off on the phase one deliverables.",
+        "Time Spent": "8",
+        "State": "Done",
+        "In one line": "Chased sign-off on the phase one deliverables"
+      },
+      {
+        "Day": "2026-08-18",
+        "Module": "Airtel migration",
+        "Work Done": "Built the milestone tracker for the migration.",
+        "Time Spent": "8",
+        "State": "Done",
+        "In one line": "Built the milestone tracker for the migration"
+      },
+      {
+        "Day": "2026-08-19",
+        "Module": "Airtel migration",
+        "Work Done": "Reviewed the dependencies with Network Ops.",
+        "Time Spent": "8",
+        "State": "Done",
+        "In one line": "Reviewed the dependencies with Network Ops"
+      },
+      {
+        "Day": "2026-08-20",
+        "Module": "Airtel migration",
+        "Work Done": "Prepared the steering committee pack.",
+        "Time Spent": "8",
+        "State": "Done",
+        "In one line": "Prepared the steering committee pack"
+      },
+      {
+        "Day": "2026-08-21",
+        "Module": "Airtel migration",
+        "Work Done": "Facilitated the estimation session.",
+        "Time Spent": "8",
+        "State": "Done",
+        "In one line": "Facilitated the estimation session"
+      },
+      {
+        "Day": "2026-08-24",
+        "Module": "Airtel migration",
+        "Work Done": "Cleared the blocked items on the board.",
+        "Time Spent": "8",
+        "State": "Done",
+        "In one line": "Cleared the blocked items on the board"
+      }
+    ]
+  },
+  "manoj@sievanetworks2.com": {
+    "rows": [
+      {
+        "Dt": "2026-08-11",
+        "Client": "Delivery",
+        "Task": "Updated the project plan after the client pushed the window.",
+        "Hrs": "8",
+        "Progress": "Done",
+        "Summary": "Updated the project plan after the client pushed the window"
+      },
+      {
+        "Dt": "2026-08-12",
+        "Client": "Delivery",
+        "Task": "Reissued the schedule and comms to stakeholders.",
+        "Hrs": "8",
+        "Progress": "Done",
+        "Summary": "Reissued the schedule and comms to stakeholders"
+      },
+      {
+        "Dt": "2026-08-13",
+        "Client": "Delivery",
+        "Task": "Ran the risk review with the leads.",
+        "Hrs": "8",
+        "Progress": "Done",
+        "Summary": "Ran the risk review with the leads"
+      },
+      {
+        "Dt": "2026-08-14",
+        "Client": "Delivery",
+        "Task": "Prepared the change request paperwork.",
+        "Hrs": "8",
+        "Progress": "Done",
+        "Summary": "Prepared the change request paperwork"
+      },
+      {
+        "Dt": "2026-08-17",
+        "Client": "Delivery",
+        "Task": "Tracked down the missing vendor quote.",
+        "Hrs": "8",
+        "Progress": "Done",
+        "Summary": "Tracked down the missing vendor quote"
+      },
+      {
+        "Dt": "2026-08-18",
+        "Client": "Delivery",
+        "Task": "Built the phase two scope outline.",
+        "Hrs": "8",
+        "Progress": "Done",
+        "Summary": "Built the phase two scope outline"
+      },
+      {
+        "Dt": "2026-08-19",
+        "Client": "Delivery",
+        "Task": "Chaired the delivery stand-up.",
+        "Hrs": "8",
+        "Progress": "Done",
+        "Summary": "Chaired the delivery stand-up"
+      },
+      {
+        "Dt": "2026-08-20",
+        "Client": "Delivery",
+        "Task": "Updated the RAID log.",
+        "Hrs": "8",
+        "Progress": "Done",
+        "Summary": "Updated the RAID log"
+      },
+      {
+        "Dt": "2026-08-21",
+        "Client": "Delivery",
+        "Task": "Reviewed the contract milestones with Ritu.",
+        "Hrs": "8",
+        "Progress": "Done",
+        "Summary": "Reviewed the contract milestones with Ritu"
+      },
+      {
+        "Dt": "2026-08-24",
+        "Client": "Delivery",
+        "Task": "Prepared the monthly delivery report.",
+        "Hrs": "8",
+        "Progress": "Done",
+        "Summary": "Prepared the monthly delivery report"
+      }
+    ]
+  },
+  "aisha@sievanetworks2.com": {
+    "rows": [
+      {
+        "Date": "2026-08-11",
+        "Project": "Delivery",
+        "What was done": "Two client status calls; notes circulated.",
+        "Hours": "8",
+        "Status": "Done",
+        "Today in one line": "Two client status calls; notes circulated"
+      },
+      {
+        "Date": "2026-08-12",
+        "Project": "Delivery",
+        "What was done": "Prepared the weekly client report.",
+        "Hours": "8",
+        "Status": "Done",
+        "Today in one line": "Prepared the weekly client report"
+      },
+      {
+        "Date": "2026-08-13",
+        "Project": "Delivery",
+        "What was done": "Chased outstanding client actions.",
+        "Hours": "8",
+        "Status": "Done",
+        "Today in one line": "Chased outstanding client actions"
+      },
+      {
+        "Date": "2026-08-14",
+        "Project": "Delivery",
+        "What was done": "Ran the onboarding session for the new client.",
+        "Hours": "8",
+        "Status": "Done",
+        "Today in one line": "Ran the onboarding session for the new client"
+      },
+      {
+        "Date": "2026-08-17",
+        "Project": "Delivery",
+        "What was done": "Updated the stakeholder map.",
+        "Hours": "8",
+        "Status": "Done",
+        "Today in one line": "Updated the stakeholder map"
+      },
+      {
+        "Date": "2026-08-18",
+        "Project": "Delivery",
+        "What was done": "Coordinated the demo environment for the client.",
+        "Hours": "8",
+        "Status": "Done",
+        "Today in one line": "Coordinated the demo environment for the client"
+      },
+      {
+        "Date": "2026-08-19",
+        "Project": "Delivery",
+        "What was done": "Reviewed the meeting cadence with Neha.",
+        "Hours": "8",
+        "Status": "Done",
+        "Today in one line": "Reviewed the meeting cadence with Neha"
+      },
+      {
+        "Date": "2026-08-20",
+        "Project": "Delivery",
+        "What was done": "Wrote the escalation summary for the QBR.",
+        "Hours": "8",
+        "Status": "Done",
+        "Today in one line": "Wrote the escalation summary for the QBR"
+      },
+      {
+        "Date": "2026-08-21",
+        "Project": "Delivery",
+        "What was done": "Collected feedback after the phase one close.",
+        "Hours": "8",
+        "Status": "Done",
+        "Today in one line": "Collected feedback after the phase one close"
+      },
+      {
+        "Date": "2026-08-24",
+        "Project": "Delivery",
+        "What was done": "Booked the workshops for next month.",
+        "Hours": "8",
+        "Status": "Done",
+        "Today in one line": "Booked the workshops for next month"
+      }
+    ]
+  },
+  "prakash@sievanetworks2.com": {
+    "rows": [
+      {
+        "Date": "2026-08-11",
+        "Project": "Finance ops",
+        "What was done": "August invoicing pack prepared and sent.",
+        "Hours": "8",
+        "Status": "Done",
+        "Today in one line": "August invoicing pack prepared and sent"
+      },
+      {
+        "Date": "2026-08-12",
+        "Project": "Finance ops",
+        "What was done": "Reconciled the vendor statements.",
+        "Hours": "8",
+        "Status": "Done",
+        "Today in one line": "Reconciled the vendor statements"
+      },
+      {
+        "Date": "2026-08-13",
+        "Project": "Finance ops",
+        "What was done": "Chased three overdue client payments.",
+        "Hours": "8",
+        "Status": "Done",
+        "Today in one line": "Chased three overdue client payments"
+      },
+      {
+        "Date": "2026-08-14",
+        "Project": "Finance ops",
+        "What was done": "Prepared the month-end accruals.",
+        "Hours": "8",
+        "Status": "Done",
+        "Today in one line": "Prepared the month-end accruals"
+      },
+      {
+        "Date": "2026-08-17",
+        "Project": "Finance ops",
+        "What was done": "Reviewed the expense claims backlog.",
+        "Hours": "8",
+        "Status": "Done",
+        "Today in one line": "Reviewed the expense claims backlog"
+      },
+      {
+        "Date": "2026-08-18",
+        "Project": "Finance ops",
+        "What was done": "Updated the cash flow forecast.",
+        "Hours": "8",
+        "Status": "Done",
+        "Today in one line": "Updated the cash flow forecast"
+      },
+      {
+        "Date": "2026-08-19",
+        "Project": "Finance ops",
+        "What was done": "Filed the quarterly returns.",
+        "Hours": "8",
+        "Status": "Done",
+        "Today in one line": "Filed the quarterly returns"
+      },
+      {
+        "Date": "2026-08-20",
+        "Project": "Finance ops",
+        "What was done": "Built the cost report by project.",
+        "Hours": "8",
+        "Status": "Done",
+        "Today in one line": "Built the cost report by project"
+      },
+      {
+        "Date": "2026-08-21",
+        "Project": "Finance ops",
+        "What was done": "Audited the subscription spend.",
+        "Hours": "8",
+        "Status": "Done",
+        "Today in one line": "Audited the subscription spend"
+      },
+      {
+        "Date": "2026-08-24",
+        "Project": "Finance ops",
+        "What was done": "Prepared the payroll inputs.",
+        "Hours": "8",
+        "Status": "Done",
+        "Today in one line": "Prepared the payroll inputs"
+      }
+    ]
+  }
+}

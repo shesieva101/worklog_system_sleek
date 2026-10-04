@@ -1,0 +1,531 @@
+# One Stop Worklog — configuration
+# Everything you are likely to want to change lives in this file.
+# Nothing here is secret. Secrets go in environment variables (see .env.example).
+
+company:
+  name: "Sieva Networks"
+  timezone: "Asia/Kolkata"
+
+# --- Google Sheet IDs -------------------------------------------------------
+# The ID is the long string in a sheet's URL, between /d/ and /edit
+sheets:
+  # Where the roster comes from.
+  #   "google" — the Registry sheet, read through the service account
+  #   "csv"    — a file on this server, read with no account at all
+  registry_source: "csv"
+  registry_file: "people.csv"
+
+  # Add anybody the ATTENDANCE SHEET knows about who is missing from the
+  # registry. They arrive with their name and email only: the doc link and
+  # the manager are somebody's decision, not something to invent, so those
+  # cells are left empty and the run names them every evening until they are
+  # filled in.
+  #
+  add_new_people: true
+
+  # Somebody who has left drops out of the attendance sheet, and the system
+  # should stop chasing them. But one run's absence is not proof: rows get
+  # reordered, tabs get renamed and names get mistyped, and dropping a real
+  # employee is invisible in a way that a spare row is not. So a name has to
+  # be missing on this many SEPARATE days before anything is written, and
+  # reappearing once clears the count. Several runs in one day count once.
+  #
+  # They are then set to Active=No, never deleted: the row carries their doc
+  # link, their manager and any format overrides worked out for them, and
+  # putting Active back to Yes undoes the whole thing.
+  remove_leavers: true
+  leaver_confirmations: 3
+  registry_id: "PUT_THE_REGISTRY_SHEET_ID_HERE"
+  registry_tab: "Registry"
+  results_id: "PUT_THE_RESULTS_SHEET_ID_HERE"
+  today_tab: "Today"
+  # The registry can be one tab, or a tab per team.
+  #   registry_tabs: all      -> read every tab except the skip list below,
+  #                              and take each tab's NAME as the team
+  #   (unset)                 -> read only registry_tab, as before
+  registry_tabs: ""
+  registry_skip_tabs: ["Notes", "Instructions", "Template", "Legend"]
+  leave_tab: "Leave"
+  archive_tab: "Archive"
+
+# --- The Registry's own columns ---------------------------------------------
+# Matched the same tolerant way as the worklog columns: case, spacing and
+# punctuation are ignored, so "Doc url", "DOC URL" and "Doc Link" all work.
+registry_columns:
+  name:          ["Name", "Employee", "Employee Name", "Full Name"]
+  email:         ["Email", "Email ID", "Work Email", "Email Address"]
+  team:          ["Team", "Department", "Dept", "Group"]
+  manager_name:  ["Manager", "Manager Name", "Reporting Manager", "Reports To"]
+  manager_email: ["Manager Email", "Manager Email ID", "Reporting Manager Email"]
+  doc_url:       ["Doc URL", "Doc Link", "Worklog Link", "One Stop Doc",
+                  "Sheet Link", "Document Link", "Link"]
+  active:        ["Active", "Is Active", "Enabled"]
+  tab_name:      ["Tab", "Tab Name"]
+  layout:        ["Format", "Layout"]
+  date_order:    ["Date order", "Date Format", "Date style"]
+
+# --- How the One Stop Docs are READ -----------------------------------------
+#
+#   "google"   — the Sheets API, through the service account. Docs stay
+#                private; the robot is the only thing that can read them.
+#   "workbook" — no account of any kind. Each doc is fetched as an ordinary
+#                .xlsx download, exactly as File > Download > Excel would
+#                give you, which works because the doc is shared with
+#                "anyone with the link can view". Files already sitting in
+#                `folder` are used instead of downloading, so this same
+#                setting also covers worklogs kept on a company share.
+#
+# Everything after the cells is identical either way: the same column
+# matching, the same date and hours parsing, the same checks and emails.
+reading:
+  source: "workbook"
+  folder: ""              # e.g. "worklogs" — checked before any download
+  allow_download: true    # false = folder only, never reach out to Google
+
+# --- What the One Stop Docs look like ---------------------------------------
+# tab_name: the tab inside each person's doc that holds their worklog.
+# columns:  maps our internal field names to YOUR column headers.
+#           Change the right-hand side to match the real template exactly.
+# required: which fields must be filled for an entry to count as complete.
+doc:
+  # Believe the doc when the person wrote that they were on leave.
+  #
+  # "ON LEAVE" typed into a One Stop Doc is the most cooperative thing
+  # somebody can do on a day they are off, and it used to be ignored
+  # completely: only the attendance sheet counted, so on the 1st of a month —
+  # before that sheet is filled in — they were chased anyway.
+  #
+  # The attendance sheet still wins whenever it has an answer. This only
+  # speaks when the sheet is silent, and a disagreement between the two is
+  # reported at the end of the run rather than settled quietly.
+  trust_leave_in_doc: true
+
+  # When a day carries its own total row — "Total working hr | 8 hr" — show
+  # THAT as the day's hours rather than adding up the tasks beneath it.
+  #
+  # The two disagree whenever somebody does not itemise everything: Rohini's
+  # eight tasks come to 6.52 hours under a total of 8, and 8 is the answer
+  # she and her manager would both give for the day. Where they differ by
+  # more than a rounding error the run says so, so a total that has drifted
+  # away from the work under it is visible rather than quietly believed.
+  #
+  # false goes back to adding up the task rows and ignoring the total.
+  prefer_stated_total: true
+
+  # People name their worklog tab whatever they like, so the script tries in
+  # this order and only gives up if all of it fails:
+  #
+  #   1. the "Tab" column in the Registry, if that person has one filled in
+  #   2. any tab whose name is in this list (case-insensitive)
+  #   3. if the doc has only one tab, that one
+  #   4. whichever tab's header row best matches the columns below
+  #
+  # So add common spellings here, and use the Registry's Tab column for the
+  # genuine oddities. Most docs will be found without either.
+  #
+  # A doc SPLIT ACROSS TABS is handled too: "worklog-1" and "worklog-2", or
+  # "Worklog 2025" and "Worklog 2026", are read as one history. Only a part
+  # number or a year counts as a split — "Worklog Summary" is left alone, so
+  # a summary tab is never merged into the data it summarises. For a split
+  # the script can't see (say "Jan-May" and "Jun-Dec" with unusual headers),
+  # list both in that person's Tab column, separated by a comma.
+  tab_names:
+    - "Worklog"
+    - "Work Log"
+    - "Work log"
+    - "Daily Worklog"
+    - "Daily Log"
+    - "Log"
+    - "Sheet1"
+  # Where the headers are is worked out per doc, not assumed. This is just how
+  # far down to look before giving up.
+  max_header_scan_rows: 40
+
+  # Layout, per doc, detected automatically:
+  #   rows     — every row carries its own date  (Date | Task | Hours | ...)
+  #   sections — a date banner sits ABOVE the table and the rows under it
+  #              belong to that date  (Work Log / 01-15-2026 Thursday / SL no | Activity | ...)
+  # Set a person's Format column in the Registry to "rows" or "sections" to
+  # override the detection for one awkward doc.
+  layout: "auto"
+
+  # Which way round ambiguous numeric dates read. "02-01-2025" is either
+  # 2 January or 1 February and nothing in the sheet says which — so this
+  # decides. A weekday name in the cell ("01-15-2026 Thursday") always wins
+  # over this setting, and impossible readings are discarded automatically.
+  date_order: "DMY"        # DMY = day first (Indian/UK). MDY = month first (US).
+
+  # Many people write the date ONCE and merge the cell down all of that
+  # day's task rows. Google returns such a cell's value only in the first
+  # row, so without this the other rows are dropped and most of the person's
+  # day disappears silently. A blank date inherits the one above it, provided
+  # the row actually describes work. Set to false only if blank-date rows in
+  # your docs are genuinely not entries.
+  fill_down_dates: true
+
+  # How many blank rows in a row mean "this day has ended". One or two blank
+  # rows are just spacing — under the date, between tasks — and must not stop
+  # the date carrying down. Only a real gap does.
+  blank_rows_end_day: 3
+
+  # A shift that runs past midnight counts as the day it STARTED, so
+  # "25/08/26 8:00pm - 26/08/26 4:00am" is filed under the 25th.
+  shift_counts_as_start_day: true
+  # Column headers vary as much as tab names do, so each field lists every
+  # spelling you might meet. Matching ignores case, spacing and punctuation,
+  # and falls back to close matches — so "Hrs." finds "Hrs" and "work done"
+  # finds "Work Done".
+  #
+  # The FIRST name in each list is the preferred one, used in messages.
+  # Add your own spellings; there is no cost to a long list.
+  columns:
+    date:      ["Date", "Day", "Dt", "Work Date", "Entry Date", "Log Date"]
+    project:   ["Project", "Client", "Project/Client", "Module", "Category", "Area"]
+    # "Update" earns its place: a whole style of worklog is headed
+    # DATE | POA | UPDATE — the plan for the day, then what actually
+    # happened. Without it Sandeep's three month tabs matched no work
+    # column at all and the doc was refused outright, every night.
+    work:      ["What was done", "Work Done", "What I did", "Task", "Tasks",
+                "Description", "Details", "Work Description", "Task Description",
+                "Activity", "Activities", "Work", "Summary of work",
+                "Update", "Updates", "Work Update", "Daily Update",
+                "EOD Update", "What happened", "What was worked on"]
+    hours:     ["Actual Time Taken", "Time Taken", "Time Spent", "Total Hours",
+                "Hours", "Hrs", "Duration", "No of Hours", "Time"]
+    # NOTE the order: "Actual Time Taken (hrs)" must win over "ETA (hr)", which
+    # is an estimate, not time actually spent. Longest, most specific first.
+    # A day recorded as a span rather than a length: "09:17" to "10:45".
+    # Celeste logs every activity that way and has no duration column at all,
+    # so his hours read as nothing until these two are paired up.
+    start:     ["Start time", "Start", "From", "Start Time", "In time"]
+    end:       ["End time", "End", "To", "End Time", "Out time"]
+    status:    ["Status", "State", "Progress", "Stage"]
+    subtask:   ["Subtask", "Sub task", "Sub-task"]
+    notes:     ["Notes", "Comments", "Remarks", "Detail", "Description of work"]
+    blockers:  ["Roadblocks", "Roadblock", "Blockers", "Blocker", "Issues",
+                "Dependencies", "Hurdles"]
+    one_liner: ["Today in one line", "One line", "Summary", "Headline",
+                "In one line", "Brief"]
+
+  # What each field is CALLED in messages. Kept separate from the alias lists
+  # above, because those are ordered for matching accuracy, not for reading.
+  labels:
+    date:      "Date"
+    project:   "Project"
+    work:      "What was done"
+    hours:     "Hours"
+    status:    "Status"
+    subtask:   "Subtask"
+    notes:     "Notes"
+    blockers:  "Roadblocks"
+    one_liner: "Today in one line"
+
+  # Which fields must be present and filled. A doc missing a REQUIRED column
+  # entirely is unreadable; a row with one blank is flagged incomplete.
+  required: ["date", "work", "hours"]
+
+  # Fields the doc may legitimately not have at all.
+  optional_fields: ["project", "status", "one_liner", "subtask", "notes", "blockers"]
+
+  # The only columns whose ABSENCE makes a doc unreadable. Everything else in
+  # `required` that is missing gets noted against that person instead, and the
+  # rest of their worklog is still read. Some people keep no time column at
+  # all — that is worth knowing about, but it is not a reason to discard
+  # everything they wrote.
+  must_have_columns: ["work"]
+
+  # Used for `hours` ONLY when no real time-spent column was found. An
+  # estimate is not time spent, so it must never beat "Actual Time Taken" —
+  # but for a sheet that has nothing else, it beats no hours at all. Entries
+  # read this way are reported so the number is never mistaken for measured.
+  hours_fallback_columns: ["ETA", "Est Time", "Estimated Time", "Estimate",
+                           "Planned Hours"]
+
+  # Finding the hours column by what is IN it, not what it is called.
+  # Headers are endless — Time Spent, Duration, Effort, Hrs — but the values
+  # underneath are all recognisably time: "1hr", "2 hrs", "30 mins", "1:30".
+  # A column is adopted when that share of its filled cells look like
+  # durations; an already-matched column is REPLACED only when it is almost
+  # entirely not durations and another is almost entirely durations.
+  hours_content_adopt_ratio: 0.5    # no header matched: take this column
+  hours_content_swap_ratio: 0.7     # replace a matched column with this one
+  hours_content_swap_below: 0.2     # ...only if the matched one scores under this
+  hours_content_min_rows: 3         # ignore columns with less to go on
+
+  # In section layouts there is no date column at all, so it cannot be
+  # required there — the script drops it from the requirement automatically.
+
+  # If one_liner is missing or blank, fall back to the first sentence of `work`.
+  # Set to false to flag a missing one-liner as incomplete instead.
+  fallback_one_liner: true
+  fallback_max_chars: 110
+
+# --- The checks -------------------------------------------------------------
+checks:
+  # Which checks run at all. Anything not listed here is ON.
+  #
+  # These are decisions about how people are managed, not technical settings,
+  # so they live here rather than in the code — switch one back on and it
+  # works again, with no edit to any .py file.
+  enabled:
+    unreadable:  true    # the doc could not be opened or matched
+    not_logged:  true    # nothing logged today, and how many days running
+    incomplete:  true    # a required column left empty
+    hours_sane:  true    # more hours in a day than a day has
+    day_split:   true    # today's rows are in two separate places in the sheet
+    repeat:      false   # today's entry is near-identical to a recent one
+    blocked:     false   # marked blocked, and for how many days
+  #
+  # repeat and blocked are OFF by decision, August 2026: a project that runs
+  # for several days produces similar entries and a long-standing roadblock,
+  # and neither of those is a problem to escalate. Note what this gives up —
+  # the repeat check was the only automatic answer to "someone could copy
+  # yesterday's entry", and nothing replaces it while it is off.
+
+  # Text this similar to the person's own recent entries counts as a repeat.
+  repeat_similarity: 0.85
+  repeat_lookback_entries: 10
+  # How far back the missed-streak count may look. It must be larger than
+  # repeat_lookback_entries, or a long absence reports the size of the window
+  # rather than the length of the absence — "11th day", every day, forever.
+  streak_lookback_days: 60
+
+  # Values in the Status column that mean blocked. Matched on the whole field,
+  # so a Status of "Blocked" counts and "Unblocked" does not.
+  blocked_status_values: ["blocked", "stuck", "on hold", "waiting", "pending approval"]
+
+  # Phrases in the text that mean blocked. Deliberately phrases, not the bare
+  # word "blocked" — otherwise "cleared the blocked items" trips the check.
+  blocked_phrases: ["blocked on", "still blocked", "waiting on", "stuck on",
+                    "pending approval from", "no response from"]
+  blocked_escalate_after_days: 2      # nag the manager once it passes this
+  blocked_alert_after_days: 3         # put it on HR's board
+
+  # What counts as a full day, for COLOUR only. In the manager email a day
+  # shorter than this is drawn in red — today's figure and the bars for
+  # earlier days. Nothing is flagged and nobody is emailed about it: the
+  # system cannot know who was on half a day's leave or works part time, so
+  # it shows what it saw and leaves the judgement to the reader.
+  #
+  # Set to 7.5 rather than 8 on purpose: most people take a half-hour break
+  # they never write into the sheet, so an eight-hour bar painted everyone
+  # who took lunch red. Below 7.5 is the real short day.
+  full_day_hours: 7.5
+
+  # More than this in one day is treated as a reading fault, not a long day.
+  # Raise it if you genuinely log 16-hour shifts; it is a sanity check, not a
+  # policy on overtime.
+  max_hours_per_day: 24
+
+  # Consecutive misses before the day counts as serious: it turns
+  # severity 3 and the person moves into "Needs you today" on their
+  # manager's summary. Nobody is emailed a copy — reminders only ever
+  # go to the person themselves.
+  missed_notify_manager_after: 2
+  missed_alert_hr_after: 3            # consecutive misses before it reaches HR
+
+# --- Emails -----------------------------------------------------------------
+email:
+  from_name: "Worklog"
+  hr_recipients: ["hr@example.com"]
+  ceo_recipients: ["ceo@example.com"]
+
+  # SAFETY NET FOR TESTING.
+  # While set, EVERY email — nudges, manager summaries, the HR board — goes to
+  # this one address instead of the real person, with the intended recipient
+  # shown at the front of the subject line. Nothing reaches a colleague.
+  # Set it to "" (empty) only when you are ready to go live for real.
+  redirect_all_to: "sherin.shibu@sievanetworks2.com"
+
+  # A rollout in progress. Addresses listed here get their email FOR REAL;
+  # everybody else's is still built and written to out/emails/ exactly as in
+  # a dry run, so the whole night's output stays reviewable in a browser.
+  #
+  # This is the halfway state a rollout actually sits in: Praneeth reading
+  # his real Programming summary in his inbox, while the other sixty-nine
+  # emails are still being checked before anyone else is written to.
+  #
+  # Empty = normal behaviour. Everything sends, or with --no-email
+  # everything is filed.
+  send_only_to:
+    - "praneeth@sievanetworks2.com"
+  send_manager_emails: true
+  # Managers who do not want the nightly team summary. Everything else is
+  # unchanged for them: their team is read and checked, their people are
+  # nudged as usual, and the team still appears on HR's board with the same
+  # numbers. The one thing that does not happen is the email reaching this
+  # address. Listing somebody here never hides their team from anyone else.
+  no_manager_email:
+    - "vijay@matrackinc.com"
+  send_hr_board: true
+  send_nudges: true
+  # The reminder to anybody who logged their tasks but recorded no time
+  # against any of them. A separate email from the nudge, because they did
+  # file their worklog — telling them nothing was logged would be wrong.
+  #
+  # Only sent when the whole day has NO readable time on it. Somebody who
+  # timed four rows of six is not chased: the system cannot tell a forgotten
+  # row from a task that took no time worth writing down, and their
+  # manager's summary already shows what was recorded.
+  send_hours_reminders: true
+
+  # The late nudge for a day that was held open until the attendance sheet
+  # was filled in, and has now settled as a genuine miss. false keeps the
+  # holding behaviour but never chases the day afterwards — the boards still
+  # carry it, so nothing is hidden, nobody is emailed about it.
+  send_settled_reminders: true
+
+  # Write to somebody whose doc cannot be READ — not shared, a link to a
+  # OneDrive or SharePoint file, or no link at all. They are not chased for a
+  # missed day, because they have not missed one; they are told which setting
+  # is wrong and how to change it. Until this existed the only people who
+  # knew a doc was unreadable were HR and the manager, neither of whom can
+  # press Share on somebody else's sheet.
+  send_doc_problem_reminders: true
+
+  # Weekly CEO rollup goes out when the script runs on this weekday (0 = Monday)
+  ceo_rollup_weekday: 0
+
+# --- Behaviour --------------------------------------------------------------
+run:
+  # "today"    — an evening run, reporting the day it runs (the default)
+  # "previous" — a MORNING run, reporting the previous working day. At 6am
+  #              nobody has logged anything yet, so a morning run that
+  #              reported "today" would nudge the whole company for work
+  #              that has not happened. Monday morning reports Friday.
+  reports: "today"
+  # Seven-day companies: set weekdays_only false as well, so Saturday and
+  # Sunday are read like any other day. With it false, a morning run reports
+  # plain yesterday — Monday reports Sunday, not Friday.
+  #
+  # This only works honestly if the attendance sheet is being read: it is
+  # what says who was rostered on a Sunday. Without it, everybody who does
+  # not work weekends is reported as a defaulter every Monday.
+  skip_when_nobody_expected: true
+  # Seconds to pause between docs. Finding the right tab can cost two or three
+  # API calls per doc, and the Sheets limit is roughly 60 reads per minute, so
+  # this is deliberately unhurried — 65 docs takes about three minutes.
+  # Raise it if you ever see rate-limit warnings.
+  read_delay_seconds: 2.5
+  # Weekends. Three settings, and the middle one is almost always right:
+  #
+  #   "skip"    a Saturday or Sunday is not read at all. This was the only
+  #             behaviour there used to be, and it is why testing a Sunday
+  #             printed "is a weekend — nothing to do" before opening a
+  #             single doc.
+  #   "quiet"   the docs ARE read, but nobody is expected to have written.
+  #             Whoever did is reported to their manager exactly as on a
+  #             weekday; nobody else is chased, flagged or nudged, and if
+  #             nobody wrote at all, no email goes out. Someone from another
+  #             team spending Sunday on client calls is seen; the sixty
+  #             people who were rightly at home are not defaulters.
+  #   "normal"  a seven-day company: Saturday is a working day like any
+  #             other and a missing worklog is a missing worklog. Only
+  #             honest if the attendance sheet says who was rostered.
+  #
+  # Reading weekends also changes which day a MORNING run reports: plain
+  # yesterday, so Monday reports Sunday. Skipping them, Monday reports
+  # Friday and Sunday is never reported by anything.
+  weekends: "quiet"
+  # The old form of the setting above. Still honoured when `weekends` is
+  # not set: true means "skip", false means "normal".
+  weekdays_only: true
+  # Repairing a morning that never happened.
+  #
+  # A missed run looks identical from an inbox whatever caused it — GitHub
+  # delaying the schedule, Google unavailable for a minute, a laptop asleep.
+  # So every run looks back this many days and fills in any date the Archive
+  # has no rows for at all, before doing the day it was started for.
+  #
+  # Recovered days are written to the Archive only: no email is sent for
+  # them, and the Today tab is left alone. Set to 0 to switch it off.
+  catch_up_days: 5
+  # How many recovered days may bring their own board attachment along.
+  # Past this the next morning's email still NAMES every day it repaired,
+  # and points at the chart, which already carries them. Eight files in one
+  # email means the one that matters gets lost among seven nobody asked for.
+  attach_recovered_days: 3
+
+# --- Managers' own worklogs -------------------------------------------------
+#
+# A manager has no row in the registry, and should not have one: the registry
+# is the list of people expected to file a worklog here, and showing a manager
+# as a miss would be a lie. But plenty of them keep a worklog anyway, and HR
+# opening the board has no way to reach it.
+#
+# Listed here, the manager's card on the board gets the same "Open One Stop
+# Doc" link everybody else's has, AND the doc is read, so the card carries
+# their hours like anybody else's. The key is their address exactly as it
+# appears in the registry's Manager Email column; their name works too.
+#
+# `name` is their full name, for HR's board. Nothing else in the system has
+# it: the registry's Manager column holds whatever each person typed into
+# their own row — usually a first name — which is fine for matching a team
+# to its manager and wrong on a record HR keeps.
+#
+# A bare URL instead of the two lines still works and means the doc only:
+#   praneeth@sievanetworks2.com: "https://docs.google.com/..."
+#
+# None of this makes a manager a defaulter. They are never counted in a
+# team's total, never flagged, never nudged, and a manager who wrote nothing
+# reads "Manages this team" rather than "nothing logged".
+manager_docs:
+  praneeth@sievanetworks2.com:
+    name: "Pittu Sai Praneeth"
+    doc: "https://docs.google.com/spreadsheets/d/122kRsCVyw2h_eAU7cJiEkVsFmqvP5E3F7wu1MOM4sP0/edit?gid=0#gid=0"
+
+# --- Leave, read from the attendance sheet ----------------------------------
+#
+# Optional. Without a sheet_id nothing changes: everyone is expected to log.
+# The attendance sheet records each day as a cell FILL COLOUR, so the colours
+# have to be written down here to mean anything. Anything not listed is NOT
+# treated as leave — an unrecognised colour is reported in the run output
+# instead, so a mis-shaded cell shows up rather than quietly excusing someone.
+leave:
+  enabled: true
+
+  # How the attendance sheet is read. Same two words as reading.source above,
+  # and the same trade-off:
+  #   "google"   — the Sheets API, through the service account
+  #   "workbook" — no account of any kind. The sheet is fetched as an ordinary
+  #                .xlsx download, which works because it is shared with
+  #                "anyone with the link can view". Colour survives the
+  #                export, which is what makes this possible at all — a CSV
+  #                or "publish to web" would carry the values and drop every
+  #                fill, and the fill is the entire signal here.
+  source: "workbook"
+
+  sheet_id: "1Faz4lx3C6dMXRBRcZYt7nrqkn0-dd0ELcuWcJGeNiXg"
+  folder: ""            # a saved .xlsx is used before anything is downloaded
+  allow_download: true  # false = folder only, never reach out to Google
+
+  # The first few days of a month, when the sheet is not filled in yet.
+  #
+  # A new month's table is added on the 31st, everybody colours their own row
+  # on the 1st, and it locks on the 2nd — later when the 1st and 2nd fall on
+  # a weekend and the deadline is extended. On those days a blank cell means
+  # "not written yet" as often as it means "off", so anybody with no worklog
+  # AND no colour is held as `pending` instead of being called a miss: not
+  # chased, not flagged, and shown on both boards as a day nobody can yet
+  # account for.
+  #
+  # 0 switches the whole thing off and a blank cell means "was working" from
+  # the 1st, as it used to.
+  provisional_days: 2
+
+  # How long a held day keeps being retried. Each run re-reads the days still
+  # marked pending and settles the ones the sheet has caught up with, so the
+  # extended deadline never has to be worked out in advance — the day simply
+  # settles on whichever run first finds an answer. Whoever turns out to have
+  # been working and wrote nothing is chased then, by an email that says why
+  # it is late.
+  settle_lookback_days: 7
+
+  # Blank, and meant to stay blank. The tab is renamed every month
+  # ("Attendance Sheet_September 26", then October, then January 27), so it
+  # is found by looking for the DAY rather than by its name. Fill this in
+  # only to force one particular tab.
+  tab: ""
+
+  # colours:            # only needed to add a new one or correct a default
+  #   "#8e7cc3": {key: SABBATICAL, label: Sabbatical, working: false}

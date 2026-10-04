@@ -1,0 +1,99 @@
+name: Worklog digest
+
+# 06:00 Asia/Kolkata, every day.
+#
+# GitHub cron is always UTC and IST is UTC+5:30, so 06:00 IST is 00:30 UTC on
+# the same day. A scheduled run can start late (sometimes 15-60 minutes) when
+# GitHub is busy; nothing here depends on the exact minute.
+#
+# --yesterday: at 6am nobody has written today's worklog, so a morning run
+# reports YESTERDAY. Saturday morning reports Friday, Monday morning reports
+# Sunday. The attendance sheet says who was rostered, so a weekend nobody
+# worked sends nothing.
+#
+# No Google service account is used. The docs and the attendance sheet are
+# downloaded through their "Anyone with the link can view" sharing, and the
+# roster is people.csv in this repository.
+
+on:
+  workflow_dispatch:            # lets you run it by hand from the Actions tab
+    inputs:
+      date:
+        description: "Report a specific date (YYYY-MM-DD). Blank = the previous day."
+        required: false
+      no_email:
+        description: "Read the real docs, but write the emails to files instead of sending"
+        type: boolean
+        default: true
+      dry_run:
+        description: "Dry run — sample data, nothing sent, nothing read"
+        type: boolean
+        default: false
+
+# The run commits its memory (archive, leave, leavers, roster) back to the
+# repository, so it needs write access to the repository contents.
+permissions:
+  contents: write
+
+# Never two runs at once: both would edit archive.csv.
+concurrency:
+  group: worklog
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Run
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+        run: |
+          ARGS=""
+          if [ -n "${{ inputs.date }}" ]; then
+            ARGS="$ARGS --date ${{ inputs.date }}"
+          else
+            ARGS="$ARGS --yesterday"
+          fi
+          if [ "${{ inputs.no_email }}" = "true" ]; then ARGS="$ARGS --no-email"; fi
+          if [ "${{ inputs.dry_run }}" = "true" ]; then ARGS="$ARGS --dry-run"; fi
+          python src/main.py $ARGS
+
+      # Each GitHub run starts on a fresh machine, so anything not committed
+      # is lost. These files are the system's memory: missed-day streaks,
+      # trends and leaver counts all read them. Skipped for a dry run, which
+      # uses invented people. out/ is in .gitignore, hence `git add -f`.
+      - name: Save the archive back to the repository
+        if: ${{ success() && !inputs.dry_run }}
+        run: |
+          git config user.name  "worklog-bot"
+          git config user.email "worklog-bot@users.noreply.github.com"
+          for f in people.csv out/archive.csv out/leave.csv out/leavers.json; do
+            [ -f "$f" ] && git add -f "$f"
+          done
+          if git diff --cached --quiet; then
+            echo "Nothing changed."
+          else
+            git commit -m "Worklog run $(date -u +%Y-%m-%d)"
+            git push
+          fi
+
+      # Only for a dry run, which uses invented people. A real run's output
+      # holds real worklogs and is never uploaded as an artifact.
+      - name: Keep the dry-run output so you can download it
+        if: ${{ inputs.dry_run }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: worklog-dry-run
+          path: out/
