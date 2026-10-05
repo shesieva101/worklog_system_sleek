@@ -1,12 +1,12 @@
 name: Worklog digest
 
-# 06:00 Asia/Kolkata, every day.
+# 09:00 Asia/Kolkata, every day.
 #
-# GitHub cron is always UTC and IST is UTC+5:30, so 06:00 IST is 00:30 UTC on
+# GitHub cron is always UTC and IST is UTC+5:30, so 09:00 IST is 03:30 UTC on
 # the same day. A scheduled run can start late (sometimes 15-60 minutes) when
 # GitHub is busy; nothing here depends on the exact minute.
 #
-# --yesterday: at 6am nobody has written today's worklog, so a morning run
+# --yesterday: at 9am nobody has written today's worklog, so a morning run
 # reports YESTERDAY. Saturday morning reports Friday, Monday morning reports
 # Sunday. The attendance sheet says who was rostered, so a weekend nobody
 # worked sends nothing.
@@ -16,6 +16,8 @@ name: Worklog digest
 # roster is people.csv in this repository.
 
 on:
+  schedule:
+    - cron: "30 3 * * *"       # 09:00 Asia/Kolkata every day
   workflow_dispatch:            # lets you run it by hand from the Actions tab
     inputs:
       date:
@@ -60,6 +62,9 @@ jobs:
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
         run: |
+          # The log is kept so the failure alert below can quote its tail.
+          # pipefail: without it `tee` would hide a crash behind its own success.
+          set -o pipefail
           ARGS=""
           if [ -n "${{ inputs.date }}" ]; then
             ARGS="$ARGS --date ${{ inputs.date }}"
@@ -68,7 +73,7 @@ jobs:
           fi
           if [ "${{ inputs.no_email }}" = "true" ]; then ARGS="$ARGS --no-email"; fi
           if [ "${{ inputs.dry_run }}" = "true" ]; then ARGS="$ARGS --dry-run"; fi
-          python src/main.py $ARGS
+          python src/main.py $ARGS 2>&1 | tee run.log
 
       # Each GitHub run starts on a fresh machine, so anything not committed
       # is lost. These files are the system's memory: missed-day streaks,
@@ -88,6 +93,43 @@ jobs:
             git commit -m "Worklog run $(date -u +%Y-%m-%d)"
             git push
           fi
+
+      # Tells somebody when a run fails, so a missing report is never silent.
+      # Goes to ALERT_EMAIL if that secret is set, otherwise to the Gmail
+      # account the worklog sends from. The alert carries the run link and the
+      # last lines of the log, and never any worklog content beyond that tail.
+      - name: Email me if the run failed
+        if: ${{ failure() }}
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          python - <<'EOF'
+          import os, smtplib, ssl
+          from email.message import EmailMessage
+          from pathlib import Path
+
+          user = os.environ.get("GMAIL_USER", "")
+          password = os.environ.get("GMAIL_APP_PASSWORD", "")
+          to = os.environ.get("ALERT_EMAIL") or user
+          if not (user and password and to):
+              raise SystemExit("No Gmail credentials, so no failure alert could be sent.")
+
+          log = Path("run.log")
+          tail = "\n".join(log.read_text(errors="replace").splitlines()[-40:]) if log.exists() else "(no log was captured)"
+
+          msg = EmailMessage()
+          msg["From"] = user
+          msg["To"] = to
+          msg["Subject"] = "Worklog run FAILED"
+          msg.set_content(f"The worklog run failed.\n\nRun: {os.environ['RUN_URL']}\n\nLast lines of the log:\n\n{tail}\n")
+          with smtplib.SMTP_SSL("smtp.gmail.com", 465, context=ssl.create_default_context()) as server:
+              server.login(user, password)
+              server.send_message(msg)
+          print("Failure alert sent to", to)
+          EOF
 
       # Only for a dry run, which uses invented people. A real run's output
       # holds real worklogs and is never uploaded as an artifact.
