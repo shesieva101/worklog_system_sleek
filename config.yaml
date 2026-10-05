@@ -347,7 +347,8 @@ email:
   #
   # Empty = normal behaviour. Everything sends, or with --no-email
   # everything is filed.
-  send_only_to: []
+  send_only_to:
+    - "sherin.shibu@sievanetworks2.com"
   send_manager_emails: true
   # Managers who do not want the nightly team summary. Everything else is
   # unchanged for them: their team is read and checked, their people are
