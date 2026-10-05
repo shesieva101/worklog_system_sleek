@@ -335,7 +335,7 @@ email:
   # this one address instead of the real person, with the intended recipient
   # shown at the front of the subject line. Nothing reaches a colleague.
   # Set it to "" (empty) only when you are ready to go live for real.
-  redirect_all_to: ""
+  redirect_all_to: "sherin.shibu@sievanetworks2.com"
 
   # A rollout in progress. Addresses listed here get their email FOR REAL;
   # everybody else's is still built and written to out/emails/ exactly as in
@@ -347,8 +347,7 @@ email:
   #
   # Empty = normal behaviour. Everything sends, or with --no-email
   # everything is filed.
-  send_only_to:
-    - "sherin.shibu@sievanetworks2.com"
+  send_only_to: []
   send_manager_emails: true
   # Managers who do not want the nightly team summary. Everything else is
   # unchanged for them: their team is read and checked, their people are
