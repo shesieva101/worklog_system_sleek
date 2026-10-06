@@ -350,9 +350,14 @@ email:
   # everything is filed.
   send_only_to: ["praneeth@sievanetworks2.com"]
   send_manager_emails: true
-  # Send every team digest to this central recipient instead of the individual
-  # manager. Leave empty to restore delivery to each team's own manager.
+  # Deliver selected team digests to this central recipient instead of the
+  # individual manager. Leave empty to restore delivery to each team's own
+  # manager.
   manager_digest_recipients: ["praneeth@sievanetworks2.com"]
+  # Temporary rollout: generate a manager digest only for these manager email
+  # addresses. The Programming team is managed by Praneeth. Leave empty to
+  # resume all manager digests.
+  manager_digest_only_for: ["praneeth@matrackinc.com"]
   # Managers who do not want the nightly team summary. Everything else is
   # unchanged for them: their team is read and checked, their people are
   # nudged as usual, and the team still appears on HR's board with the same

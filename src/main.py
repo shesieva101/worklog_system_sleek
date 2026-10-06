@@ -1474,6 +1474,13 @@ def run(day: date, dry_run: bool, cfg, no_email: bool = False,
                              for address in (cfg["email"].get(
                                  "manager_digest_recipients") or [])
                              if str(address).strip()]
+        # A temporary rollout can restrict manager digests to just one or a
+        # few teams. The team is still assessed and included in the HR board;
+        # only its separate manager digest is held back.
+        digest_only_for = {str(address).strip().lower()
+                           for address in (cfg["email"].get(
+                               "manager_digest_only_for") or [])
+                           if str(address).strip()}
         by_manager = {}
         for entry in entries:
             if entry.person.manager_email:
@@ -1486,6 +1493,12 @@ def run(day: date, dry_run: bool, cfg, no_email: bool = False,
                      for a in (cfg["email"].get("no_manager_email") or [])
                      if str(a).strip()}
         for manager_email, team_entries in by_manager.items():
+            if (digest_only_for and
+                    str(manager_email).strip().lower() not in digest_only_for):
+                skipped_managers.append(
+                    f"{team_entries[0].person.manager_name or manager_email} "
+                    f"({len(team_entries)} people; rollout paused)")
+                continue
             if str(manager_email).strip().lower() in no_digest:
                 skipped_managers.append(
                     f"{team_entries[0].person.manager_name or manager_email} "
