@@ -1277,7 +1277,6 @@ DEFAULT_HOURS_FALLBACKS = ["ETA", "Est Time", "Estimated Time", "Estimate",
                            "Planned Hours"]
 
 MAX_HEADING_LENGTH = 40   # a column heading is a label, not a sentence
-MAX_HEADING_WORDS = 4     # and a short one — "Actual time taken (hrs)" is four
 UNNAMED_COLUMN = "<unnamed column "   # a blank heading, kept distinct while scoring
 CONTENT_SAMPLE_ROWS = 80      # how far down a sheet to look when scoring columns
 
@@ -1831,16 +1830,7 @@ class BaseReader:
             # Judge only the cells that could BE headings. A data row whose
             # duration cell says "hrs" otherwise resolves to the hours field
             # and passes for a header row.
-            #
-            # A long task sentence is a value too, for the same reason. Rakesh
-            # wrote "New changes for Matarck ProRepo from cam" in his October
-            # tab, and "from" matched the start-time column — so a header-less
-            # month looked headed, the section reader was skipped, and every
-            # October day read as not-logged while his headed months read
-            # fine. A heading is a short label, never a sentence, so a cell of
-            # too many words is blanked before the match like a date would be.
-            labels = ["" if looks_like_a_value(c, day_first)
-                      or len(c.split()) > MAX_HEADING_WORDS else c
+            labels = ["" if looks_like_a_value(c, day_first) else c
                       for c in cells]
             if resolve_columns(labels, self.aliases):
                 return True
@@ -1975,16 +1965,6 @@ class BaseReader:
                 found["hours"] = best
         return found
 
-    def doc_date_order(self, person) -> str:
-        """The date order inferred from the person's WHOLE doc, or ''.
-
-        A tab consults this only when its own dates are too few or too even to
-        tell month-first from day-first. The base reader has one tab in hand
-        at a time and so cannot answer; a reader that holds the whole workbook
-        overrides this to read the order off every tab at once.
-        """
-        return ""
-
     def parse_sheet(self, values, person, where="") -> list[dict]:
         """Read a whole tab, whichever of the two layouts it uses.
 
@@ -2010,17 +1990,6 @@ class BaseReader:
                 order = guessed
                 self.date_order_report[person.key] = (
                     f"{order} (worked out from the doc's own dates)")
-            elif self.doc_date_order(person):
-                # This tab has too few dates of its own to tell — a fresh
-                # month with only 10/01..10/06 in it, every one ambiguous —
-                # but a person writes dates one way throughout their doc, and
-                # another tab may run past the 12th and settle it. Sourabh's
-                # September makes him month-first; his October inherits that
-                # rather than defaulting to day-first and reading his 1st of
-                # October as the 10th of January.
-                order = self.doc_date_order(person)
-                self.date_order_report[person.key] = (
-                    f"{order} (worked out from the doc's other tabs)")
             else:
                 order = str(doc_cfg.get("date_order", "DMY")).upper()
                 self.date_order_report[person.key] = f"{order} (company default)"

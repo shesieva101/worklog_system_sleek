@@ -48,8 +48,8 @@ from datetime import date, datetime, time as clock
 from pathlib import Path
 
 from reader import (BaseReader, DocError, _merge_rows, extract_sheet_id,
-                    infer_date_order, is_transient, month_number, parse_date,
-                    resolve_columns, tab_gid, tab_matches_alias)
+                    is_transient, parse_date, resolve_columns, tab_gid,
+                    tab_matches_alias)
 
 EXPORT = "https://docs.google.com/spreadsheets/d/{}/export?format=xlsx"
 
@@ -394,26 +394,6 @@ def gviz_rows(sheet_id, gid="", fetch=download) -> list:
     return [list(row) for row in csv.reader(io.StringIO(text))]
 
 
-def _looks_like_period(title: str) -> bool:
-    """Is this tab named after a MONTH or a DATE — 'Octo', 'Sep', 'August',
-    'MAY', '23072026' — rather than after what it holds ('Worklog', 'POA',
-    'Roster')?
-
-    A doc whose tabs are periods is one worklog split across them, and every
-    one of them should be read: the gid on the link only ever names the month
-    the person happened to be looking at when they copied it. A doc with a
-    single worklog tab beside other things is not that, and the link that
-    singles that tab out is worth trusting — which is why the gid short-circuit
-    stands for those and steps aside for these.
-    """
-    t = str(title or "").strip()
-    if not t:
-        return False
-    if month_number(t) is not None:
-        return True
-    return parse_date(t, True) is not None
-
-
 class WorkbookReader(BaseReader):
     """Worklogs read from .xlsx files — on disk, or downloaded by link.
 
@@ -434,8 +414,6 @@ class WorkbookReader(BaseReader):
         # gid -> tab name, so a doc shared by several people, and a
         # gid that turns out to name nothing, are each asked about once.
         self._gid_tabs: dict[tuple, str] = {}
-        # file -> the date order read off the WHOLE workbook, computed once.
-        self._doc_orders: dict[str, str] = {}
         # (file, tab) -> does it hold any dated rows? See _tab_has_rows.
         self._tab_rows: dict[tuple, bool] = {}
         # person.key -> (the empty tab, the tabs read instead)
@@ -735,28 +713,6 @@ class WorkbookReader(BaseReader):
         return [(title, grid_of(book[title], [], {}))
                 for title in book.sheetnames if title.lower() not in used]
 
-    def doc_date_order(self, person) -> str:
-        """The date order read off EVERY tab of this person's workbook, cached.
-
-        A fresh month tab with only 10/01..10/06 in it cannot tell month-first
-        from day-first on its own, and used to fall back to the company
-        default — reading Sourabh's 1st of October as the 10th of January. But
-        the whole workbook is already open here, and his September tab runs
-        past the 12th, so asking all of it at once settles the thin new month
-        without touching a doc that genuinely has nothing to say.
-        """
-        try:
-            book, where = self._book(person)
-        except DocError:
-            return ""
-        if where not in self._doc_orders:
-            cells = (str(cell)
-                     for title in book.sheetnames
-                     for row in self._grid(book, where, title)
-                     for cell in row)
-            self._doc_orders[where] = infer_date_order(cells)
-        return self._doc_orders[where]
-
     # -- which tab holds the worklog ----------------------------------------
 
     @staticmethod
@@ -892,21 +848,8 @@ class WorkbookReader(BaseReader):
         # team roster with tidy headings won instead.
         linked = self._tab_for_gid(book, where, person)
         if linked and self._yields_worklog(book, where, linked, person):
-            # ...unless the doc is one tab per month and the link merely names
-            # the month they were last on. Rakesh's link opens 'Octo', but his
-            # worklog is spread across Octo, Sep, August, …; pinning the linked
-            # tab alone would read October and silently drop every month before
-            # it, and next month would read October while November went
-            # missing. When the linked tab is a period and other period tabs
-            # hold rows too, fall through to the merge below, which reads them
-            # all and lets each row's own date place it.
-            period_siblings = [t for t in titles if t != linked
-                               and _looks_like_period(t)
-                               and self._tab_has_rows(book, where, t, person)]
-            if not (_looks_like_period(linked) and period_siblings):
-                self.tab_report[person.key] = (
-                    f"{linked} (the tab their link opens)")
-                return [linked]
+            self.tab_report[person.key] = f"{linked} (the tab their link opens)"
+            return [linked]
 
         named = [t for t in titles
                  if any(tab_matches_alias(t, alias) for alias in self.tab_names)]
@@ -949,13 +892,9 @@ class WorkbookReader(BaseReader):
                 mapping = resolve_columns([str(c) for c in row], self.aliases)
                 if "work" in mapping and len(mapping) >= 2:
                     best = max(best, len(mapping))
-            if not best and (self.headerless_rows(grid, True)
-                             or self.headerless_columns(grid, True)):
+            if not best and self.headerless_rows(grid, True):
                 # A month tab the person simply did not head. Scored as two
-                # columns, which is what it yields: a date and the work. Both
-                # un-headed shapes count — a date on every row, OR Rakesh's
-                # October: a date banner above numbered task/duration rows,
-                # which headerless_rows cannot see but headerless_columns can.
+                # columns, which is what it yields: a date and the work.
                 best = 2
             if best and any(parse_date(str(cell), True)
                             for row in grid[1:] for cell in row[:3]):
