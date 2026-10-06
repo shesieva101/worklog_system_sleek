@@ -347,7 +347,7 @@ email:
   #
   # Empty = normal behaviour. Everything sends, or with --no-email
   # everything is filed.
-  send_only_to: []
+  send_only_to: ["praneeth@matrackinc.com"]
   send_manager_emails: true
   # Managers who do not want the nightly team summary. Everything else is
   # unchanged for them: their team is read and checked, their people are
@@ -463,13 +463,13 @@ run:
 # to its manager and wrong on a record HR keeps.
 #
 # A bare URL instead of the two lines still works and means the doc only:
-#   praneeth@sievanetworks2.com: "https://docs.google.com/..."
+#   praneeth@matrackinc.com: "https://docs.google.com/..."
 #
 # None of this makes a manager a defaulter. They are never counted in a
 # team's total, never flagged, never nudged, and a manager who wrote nothing
 # reads "Manages this team" rather than "nothing logged".
 manager_docs:
-  praneeth@sievanetworks2.com:
+  praneeth@matrackinc.com:
     name: "Pittu Sai Praneeth"
     doc: "https://docs.google.com/spreadsheets/d/122kRsCVyw2h_eAU7cJiEkVsFmqvP5E3F7wu1MOM4sP0/edit?gid=0#gid=0"
 

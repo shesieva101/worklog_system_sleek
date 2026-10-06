@@ -253,7 +253,7 @@ things the registry cannot supply come from:
 
 ```yaml
 manager_docs:
-  praneeth@sievanetworks2.com:
+  praneeth@matrackinc.com:
     name: "Pittu Sai Praneeth"
     doc: "https://docs.google.com/spreadsheets/d/.../edit"
 ```

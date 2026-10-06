@@ -105,7 +105,7 @@ def manager_profiles(cfg) -> dict:
     nothing else in the system has:
 
         manager_docs:
-          praneeth@sievanetworks2.com:
+          praneeth@matrackinc.com:
             name: "Pittu Sai Praneeth"
             doc: "https://docs.google.com/..."
 
