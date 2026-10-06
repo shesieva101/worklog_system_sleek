@@ -1466,6 +1466,14 @@ def run(day: date, dry_run: bool, cfg, no_email: bool = False,
 
     skipped_managers = []
     if cfg["email"]["send_manager_emails"]:
+        # Some organisations centralise review with one person rather than
+        # sending every team digest to its individual manager.  When set, the
+        # configured recipients receive every team's digest; otherwise the
+        # original manager-by-manager delivery is retained.
+        digest_recipients = [str(address).strip()
+                             for address in (cfg["email"].get(
+                                 "manager_digest_recipients") or [])
+                             if str(address).strip()]
         by_manager = {}
         for entry in entries:
             if entry.person.manager_email:
@@ -1529,7 +1537,8 @@ def run(day: date, dry_run: bool, cfg, no_email: bool = False,
                     f"worklog-{team or 'team'}-{note['date'].isoformat()}.html",
                     digest_page.digest_page(name, theirs, note["date"],
                                             company, full_day=full_day)))
-            mailer.send([manager_email], subject, html, files)
+            mailer.send(digest_recipients or [manager_email], subject, html,
+                        files)
 
     if skipped_managers:
         # Said out loud every run. A manager who stops getting an email

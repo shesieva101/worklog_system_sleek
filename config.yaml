@@ -328,7 +328,8 @@ checks:
 email:
   from_name: "Worklog"
   hr_recipients: ["hr_india@sievanetworks2.com"]
-  ceo_recipients: ["Sapna@sievanetworks2.com"]
+  # Praneeth receives the same CEO rollup as Sapna.
+  ceo_recipients: ["Sapna@sievanetworks2.com", "praneeth@sievanetworks2.com"]
 
   # SAFETY NET FOR TESTING.
   # While set, EVERY email — nudges, manager summaries, the HR board — goes to
@@ -349,15 +350,19 @@ email:
   # everything is filed.
   send_only_to: ["praneeth@sievanetworks2.com"]
   send_manager_emails: true
+  # Send every team digest to this central recipient instead of the individual
+  # manager. Leave empty to restore delivery to each team's own manager.
+  manager_digest_recipients: ["praneeth@sievanetworks2.com"]
   # Managers who do not want the nightly team summary. Everything else is
   # unchanged for them: their team is read and checked, their people are
   # nudged as usual, and the team still appears on HR's board with the same
   # numbers. The one thing that does not happen is the email reaching this
   # address. Listing somebody here never hides their team from anyone else.
-  no_manager_email:
-    - "vijay@matrackinc.com"
+  no_manager_email: []
   send_hr_board: true
-  send_nudges: true
+  # Employees do not receive automated reminders. Their work still appears on
+  # Praneeth's team digests and the HR board.
+  send_nudges: false
   # The reminder to anybody who logged their tasks but recorded no time
   # against any of them. A separate email from the nudge, because they did
   # file their worklog — telling them nothing was logged would be wrong.
@@ -366,13 +371,13 @@ email:
   # timed four rows of six is not chased: the system cannot tell a forgotten
   # row from a task that took no time worth writing down, and their
   # manager's summary already shows what was recorded.
-  send_hours_reminders: true
+  send_hours_reminders: false
 
   # The late nudge for a day that was held open until the attendance sheet
   # was filled in, and has now settled as a genuine miss. false keeps the
   # holding behaviour but never chases the day afterwards — the boards still
   # carry it, so nothing is hidden, nobody is emailed about it.
-  send_settled_reminders: true
+  send_settled_reminders: false
 
   # Write to somebody whose doc cannot be READ — not shared, a link to a
   # OneDrive or SharePoint file, or no link at all. They are not chased for a
@@ -380,7 +385,7 @@ email:
   # is wrong and how to change it. Until this existed the only people who
   # knew a doc was unreadable were HR and the manager, neither of whom can
   # press Share on somebody else's sheet.
-  send_doc_problem_reminders: true
+  send_doc_problem_reminders: false
 
   # Weekly CEO rollup goes out when the script runs on this weekday (0 = Monday)
   ceo_rollup_weekday: 0
