@@ -1573,6 +1573,9 @@ def run(day: date, dry_run: bool, cfg, no_email: bool = False,
         recipients = list(cfg["email"]["hr_recipients"])
         if day.weekday() == cfg["email"].get("ceo_rollup_weekday", 0):
             recipients += cfg["email"]["ceo_recipients"]
+        # A central reviewer may need every daily HR board, not only the
+        # weekly CEO rollup that happens to include them on Mondays.
+        recipients += cfg["email"].get("hr_board_copy_recipients") or []
         # One address can legitimately appear in both lists — a small company
         # where HR and the CEO are the same person, or a test setup pointing
         # everything at you. Sending twice to the same inbox is just noise,
