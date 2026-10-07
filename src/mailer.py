@@ -22,7 +22,8 @@ class FileMailer:
             old.unlink()
         self.sent = []
 
-    def send(self, to, subject, html, attachments=None):
+    def send(self, to, subject, html, attachments=None, cc=None):
+        cc = cc or []
         index = len(self.sent) + 1
         safe = "".join(c if c.isalnum() or c in "-_." else "_" for c in to[0])[:40]
         path = self.dir / f"{index:02d}_{safe}.html"
@@ -30,13 +31,14 @@ class FileMailer:
         # no arrow, no en dash and no bullet — the file write dies mid-run on a
         # character the email itself is built from.
         path.write_text(f"<!-- To: {', '.join(to)} -->\n"
+                        f"<!-- Cc: {', '.join(cc)} -->\n"
                         f"<!-- Subject: {subject} -->\n{html}",
                         encoding="utf-8")
         # Attachments are written beside the email so a dry run shows exactly
         # what would have been sent, openable in a browser.
         for name, content in (attachments or []):
             (self.dir / name).write_text(content, encoding="utf-8")
-        self.sent.append({"to": to, "subject": subject, "file": str(path),
+        self.sent.append({"to": to, "cc": cc, "subject": subject, "file": str(path),
                           "attachments": [n for n, _ in (attachments or [])]})
         return path
 
@@ -57,9 +59,10 @@ class Redirector:
     def sent(self):
         return self.inner.sent
 
-    def send(self, to, subject, html, attachments=None):
+    def send(self, to, subject, html, attachments=None, cc=None):
+        intended = [*to, *(cc or [])]
         return self.inner.send([self.address],
-                               f"[to: {', '.join(to)}] {subject}",
+                               f"[to: {', '.join(intended)}] {subject}",
                                html, attachments)
 
 
@@ -72,10 +75,13 @@ class SmtpMailer:
         self.from_name = from_name
         self.sent = []
 
-    def send(self, to, subject, html, attachments=None):
+    def send(self, to, subject, html, attachments=None, cc=None):
+        cc = cc or []
         message = EmailMessage()
         message["From"] = f"{self.from_name} <{self.user}>"
         message["To"] = ", ".join(to)
+        if cc:
+            message["Cc"] = ", ".join(cc)
         message["Subject"] = subject
         message.set_content("This message needs an HTML-capable mail client.")
         message.add_alternative(html, subtype="html")
@@ -91,7 +97,7 @@ class SmtpMailer:
             server.login(self.user, self.password)
             server.send_message(message)
 
-        self.sent.append({"to": to, "subject": subject,
+        self.sent.append({"to": to, "cc": cc, "subject": subject,
                           "attachments": [n for n, _ in (attachments or [])]})
 
 
@@ -118,14 +124,21 @@ class SendOnlyTo:
         self.sent = []          # everything, so the run can report on it all
         self.delivered = []     # the ones that genuinely went out
 
-    def send(self, to, subject, html, attachments=None):
-        wanted = [a for a in to if str(a).strip().lower() in self.allow]
+    def send(self, to, subject, html, attachments=None, cc=None):
+        cc = cc or []
+        wanted_to = [a for a in to if str(a).strip().lower() in self.allow]
+        wanted_cc = [a for a in cc if str(a).strip().lower() in self.allow]
         # Filed FIRST, always: the copy on disk is the record of what was
         # built, and it should exist whether or not the send then works.
-        path = self.filed.send(to, subject, html, attachments)
-        self.sent.append({"to": to, "subject": subject, "file": str(path),
-                          "live": bool(wanted)})
-        if wanted:
-            self.live.send(wanted, subject, html, attachments)
-            self.delivered.append({"to": wanted, "subject": subject})
+        path = self.filed.send(to, subject, html, attachments, cc)
+        self.sent.append({"to": to, "cc": cc, "subject": subject,
+                          "file": str(path), "live": bool(wanted_to or wanted_cc)})
+        if wanted_to or wanted_cc:
+            # SMTP requires a primary recipient. When only an intended CC
+            # address is enabled during a staged rollout, deliver it as To.
+            live_to = wanted_to or wanted_cc
+            live_cc = wanted_cc if wanted_to else []
+            self.live.send(live_to, subject, html, attachments, live_cc)
+            self.delivered.append({"to": live_to, "cc": live_cc,
+                                   "subject": subject})
         return path
