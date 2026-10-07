@@ -680,8 +680,10 @@ def mark_attendance_pending(entries, day, attendance, cfg) -> list:
 
 
 def run(day: date, dry_run: bool, cfg, no_email: bool = False,
-        catch_up: bool = True) -> int:
+        catch_up: bool = True, resend_manager_digest: str | None = None) -> int:
     company = cfg["company"]["name"]
+    resend_manager_digest = (resend_manager_digest or "").strip().lower()
+    resend_only = bool(resend_manager_digest)
 
     if day.weekday() >= 5 and weekend_mode(cfg) == "skip":
         print(f"{day} is a weekend — nothing to do.")
@@ -1174,9 +1176,12 @@ def run(day: date, dry_run: bool, cfg, no_email: bool = False,
         print()
 
     # --- write the tabs -----------------------------------------------------
-    writer.write_today(render.today_rows(entries))
-    writer.append_archive(render.archive_rows(entries), day)
-    print("  Today tab rewritten, Archive appended")
+    if not resend_only:
+        writer.write_today(render.today_rows(entries))
+        writer.append_archive(render.archive_rows(entries), day)
+        print("  Today tab rewritten, Archive appended")
+    else:
+        print("  RESEND MODE — results and archive left unchanged")
 
     # Show any doc whose worklog tab wasn't one of the expected names, so you
     # can add the spelling to config or set a Tab override in the Registry.
@@ -1402,7 +1407,7 @@ def run(day: date, dry_run: bool, cfg, no_email: bool = False,
         except Exception:                                     # noqa: BLE001
             return None
 
-    if cfg["email"]["send_nudges"]:
+    if not resend_only and cfg["email"]["send_nudges"]:
         # off days are not misses, so they are not nudged. This is the whole
         # point of reading attendance at all.
         for entry in missing:
@@ -1411,7 +1416,7 @@ def run(day: date, dry_run: bool, cfg, no_email: bool = False,
                 notices=render.doc_notices(entry, today=day))
             mailer.send([entry.person.email], subject, html)
 
-    if cfg["email"].get("send_hours_reminders", True):
+    if not resend_only and cfg["email"].get("send_hours_reminders", True):
         # Somebody who wrote their tasks and left the time column empty is
         # not a missed submission and must not get the nudge, which says
         # nothing was logged. It is its own email, asking for the one thing
@@ -1449,7 +1454,7 @@ def run(day: date, dry_run: bool, cfg, no_email: bool = False,
                     pictures=reader.doc_has_pictures(entry.person)))
             mailer.send([entry.person.email], subject, html)
 
-    if cfg["email"].get("send_doc_problem_reminders", True):
+    if not resend_only and cfg["email"].get("send_doc_problem_reminders", True):
         # The people the run has always been careful NOT to chase, and so has
         # never written to at all: a doc nobody shared, a link to a OneDrive
         # file, a registry row with no link. None of that is a missed
@@ -1474,6 +1479,14 @@ def run(day: date, dry_run: bool, cfg, no_email: bool = False,
                              for address in (cfg["email"].get(
                                  "manager_digest_recipients") or [])
                              if str(address).strip()]
+        digest_cc_by_manager = {
+            str(manager).strip().lower(): [str(address).strip()
+                                            for address in (recipients or [])
+                                            if str(address).strip()]
+            for manager, recipients in (cfg["email"].get(
+                "manager_digest_cc") or {}).items()
+            if str(manager).strip()
+        }
         # A temporary rollout can restrict manager digests to just one or a
         # few teams. The team is still assessed and included in the HR board;
         # only its separate manager digest is held back.
@@ -1493,6 +1506,9 @@ def run(day: date, dry_run: bool, cfg, no_email: bool = False,
                      for a in (cfg["email"].get("no_manager_email") or [])
                      if str(a).strip()}
         for manager_email, team_entries in by_manager.items():
+            if (resend_only and
+                    str(manager_email).strip().lower() != resend_manager_digest):
+                continue
             if (digest_only_for and
                     str(manager_email).strip().lower() not in digest_only_for):
                 skipped_managers.append(
@@ -1550,8 +1566,14 @@ def run(day: date, dry_run: bool, cfg, no_email: bool = False,
                     f"worklog-{team or 'team'}-{note['date'].isoformat()}.html",
                     digest_page.digest_page(name, theirs, note["date"],
                                             company, full_day=full_day)))
-            mailer.send(digest_recipients or [manager_email], subject, html,
-                        files)
+            recipients = digest_recipients or [manager_email]
+            cc = digest_cc_by_manager.get(
+                str(manager_email).strip().lower(), [])
+            # Do not put a primary recipient in their own CC field.
+            cc = [address for address in cc
+                  if address.strip().lower() not in
+                  {address.strip().lower() for address in recipients}]
+            mailer.send(recipients, subject, html, files, cc)
 
     if skipped_managers:
         # Said out loud every run. A manager who stops getting an email
@@ -1561,7 +1583,7 @@ def run(day: date, dry_run: bool, cfg, no_email: bool = False,
         print()
         print(f"  no manager email (set in config): {names}")
 
-    if cfg["email"]["send_hr_board"]:
+    if not resend_only and cfg["email"]["send_hr_board"]:
         team_rows = build_team_rows(entries, people, cfg, manager_entries)
         totals = {"logged": len(logged), "total": len(entries) - len(off),
                   "off": len(off), "teams": len(team_rows)}
@@ -1615,9 +1637,19 @@ def run(day: date, dry_run: bool, cfg, no_email: bool = False,
                      "teams": len(past_rows)},
                     company, None,
                     cfg["checks"].get("full_day_hours", 7.5))))
-        mailer.send(recipients, subject, html, files)
+        hr_board_cc = [
+            str(address).strip()
+            for address in (cfg["email"].get("hr_board_cc_recipients") or [])
+            if str(address).strip()
+        ]
+        hr_board_cc = [
+            address for address in hr_board_cc
+            if address.lower() not in {recipient.lower() for recipient in recipients}
+        ]
+        mailer.send(recipients, subject, html, files, hr_board_cc)
 
-    if attendance_today.get("read") and hasattr(writer, "write_leave"):
+    if (not resend_only and attendance_today.get("read") and
+            hasattr(writer, "write_leave")):
         rows = attendance_sheet.leave_rows(attendance_today, people, day)
         if rows:
             try:
@@ -1705,6 +1737,8 @@ def main():
     parser.add_argument("--date", help="YYYY-MM-DD, to re-run a missed night")
     parser.add_argument("--yesterday", action="store_true",
                         help="report the previous working day — for a morning run")
+    parser.add_argument("--resend-manager-digest", metavar="EMAIL",
+                        help="send only this manager's digest; do not change records")
     parser.add_argument("--config", default="config.yaml")
     args = parser.parse_args()
 
@@ -1716,7 +1750,8 @@ def main():
         # An explicit --date is somebody repairing one day on purpose;
         # it should do exactly that and nothing else.
         return run(day, args.dry_run, cfg, args.no_email,
-                   catch_up=not args.date)
+                   catch_up=not args.date,
+                   resend_manager_digest=args.resend_manager_digest)
     except Exception as exc:                                   # noqa: BLE001
         # Every API call retries four times on its own. Reaching here with a
         # transient error means Google was down for the best part of a minute,
