@@ -940,7 +940,19 @@ class WorkbookReader(BaseReader):
         # extra call per tab to ask the same question. The difference is
         # cosmetic: an empty template tab contributes no rows either way, so
         # it can only change what the tab report LISTS, never the hours.
-        scan = min(self.cfg["doc"].get("max_header_scan_rows", 40), 12)
+        # Must match the window _is_headed_tab looks at. Kalyani's current
+        # tab has 18 blank rows before its header; a shorter window here
+        # scored it as headerless (nothing found) while _is_headed_tab, with
+        # the full window, still called it headed — so the fallback below
+        # refused it as unheaded and the headerless path refused it as
+        # headed, and a 1454-row tab with real rows for today scored zero.
+        # Must match the window _is_headed_tab looks at. Kalyani's current
+        # tab has 18 blank rows before its header; a shorter window here
+        # scored it as headerless (nothing found) while _is_headed_tab, with
+        # the full window, still called it headed — so the fallback below
+        # refused it as unheaded and the headerless path refused it as
+        # headed, and a 1454-row tab with real rows for today scored zero.
+        scan = self.cfg["doc"].get("max_header_scan_rows", 40)
         scores = {}
         for title in titles:
             grid = self._grid(book, where, title)
