@@ -364,7 +364,8 @@ email:
   manager_digest_only_for: ["praneeth@sievanetworks2.com", "sapna@sievanetworks2.com"]
   # Carbon copies for individual managers' team digests. Keys are manager
   # email addresses; each value is a list of addresses to CC.
-  manager_digest_cc: {}
+  manager_digest_cc:
+    sapna@sievanetworks2.com: ["praneeth@sievanetworks2.com"]
   # Managers who do not want the nightly team summary. Everything else is
   # unchanged for them: their team is read and checked, their people are
   # nudged as usual, and the team still appears on HR's board with the same

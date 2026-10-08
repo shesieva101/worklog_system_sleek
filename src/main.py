@@ -1542,7 +1542,7 @@ def run(day: date, dry_run: bool, cfg, no_email: bool = False,
 
             subject, html = render.manager_email(
                 name, team_entries, day, company, full_day=full_day,
-                recovered=mine)
+                recovered=None)
             # The searchable, filterable version of the same digest travels
             # as an attachment: an inbox strips the code that makes a filter
             # filter, a browser does not.
@@ -1574,6 +1574,32 @@ def run(day: date, dry_run: bool, cfg, no_email: bool = False,
                   if address.strip().lower() not in
                   {address.strip().lower() for address in recipients}]
             mailer.send(recipients, subject, html, files, cc)
+
+            if mine:
+                recovered_day = mine[0]["date"]
+                recovered_record = next(
+                    r for r in recovered_days if r["date"] == recovered_day)
+                recovered_entries = [
+                    e for e in recovered_record["entries"]
+                    if e.person.manager_email == manager_email
+                ]
+                recovered_subject, recovered_html = render.manager_email(
+                    name, recovered_entries, recovered_day, company,
+                    full_day=full_day, recovered=mine)
+                recovered_subject = f"Recovered worklog — {recovered_subject}"
+                recovered_files = []
+                for note in mine:
+                    theirs = [e for e in
+                              next(r["entries"] for r in recovered_days
+                                   if r["date"] == note["date"])
+                              if e.person.manager_email == manager_email]
+                    recovered_files.append((
+                        f"worklog-{team or 'team'}-{note['date'].isoformat()}.html",
+                        digest_page.digest_page(
+                            name, theirs, note["date"], company,
+                            full_day=full_day)))
+                mailer.send(recipients, recovered_subject, recovered_html,
+                            recovered_files, cc)
 
     if skipped_managers:
         # Said out loud every run. A manager who stops getting an email
