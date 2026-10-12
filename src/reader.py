@@ -1595,6 +1595,8 @@ class BaseReader:
         # person.key -> (tasks added up, the total they wrote)
         # when those two disagree by more than a rounding error.
         self.total_differs: dict[str, tuple] = {}
+        # person.key -> report-date totals from a roster-selected layout.
+        self.layout_totals: dict[str, dict[date, float]] = {}
         # person.key -> [(sheet row number, mapping)] when a doc's header
         # changes partway down, which means its columns moved
         self.header_changes: dict[str, list] = {}
@@ -2093,6 +2095,7 @@ class BaseReader:
                         self.missing_columns[person.key] = left
                     else:
                         self.missing_columns.pop(person.key, None)
+                self._capture_layout_totals(values, person, day_first)
                 return self._fix_years(rows, person)
 
             # A tab is only recognised as a worklog by having a column that
@@ -2168,7 +2171,44 @@ class BaseReader:
 
         if any(r.pop("_ambiguous", False) for r in rows):
             self.ambiguous_dates.add(person.key)
+        self._capture_layout_totals(values, person, day_first)
         return self._fix_years(rows, person)
+
+    def _capture_layout_totals(self, values, person, day_first) -> None:
+        """Read explicit totals from a roster-selected productivity layout."""
+        if getattr(person, "layout", "") != "productivity-summary":
+            return
+
+        totals = {}
+        current_date = None
+        for raw in values:
+            cells = [str(cell or "").strip() for cell in raw]
+            for cell in cells:
+                parsed = parse_date(cell, day_first)
+                if parsed is not None:
+                    current_date = parsed
+                    break
+            if current_date is None:
+                continue
+            labels = [cell.lower() for cell in cells]
+            if not any("total time tracked" in label for label in labels):
+                continue
+            values_after_label = cells[
+                next(i for i, label in enumerate(labels)
+                     if "total time tracked" in label) + 1:]
+            candidates = [
+                parse_hours(cell, precision=6)
+                for cell in values_after_label
+            ]
+            candidates = [value for value in candidates if value is not None]
+            if candidates:
+                # A zero summary is a placeholder in this layout; retain a
+                # real non-zero total when the activity summary provides one.
+                value = max(candidates)
+                if value > 0 or current_date not in totals:
+                    totals[current_date] = value
+        if totals:
+            self.layout_totals[person.key] = totals
 
     def _fix_years(self, rows, person):
         """Move a person's dates out of a year they did not mean.
@@ -2718,7 +2758,14 @@ class BaseReader:
             # No duration, but a start and an end: the span IS the duration.
             # parse_hours already reads "9:00 AM - 5:30 PM" out of one cell,
             # so the two are simply put back together and it does the rest.
-            if parse_hours(row.get("hours", "")) is None:
+            # Some layouts export a zero duration for every activity while
+            # still providing reliable start/end times. A roster-level
+            # layout override lets those docs use the actual spans without
+            # changing the global hours-column matching.
+            if (getattr(person, "layout", "") == "start-end-hours"
+                    and _span_of(row)):
+                row["hours"] = _span_of(row)
+            elif parse_hours(row.get("hours", "")) is None:
                 span = _span_of(row)
                 if span:
                     row["hours"] = span
@@ -2962,6 +3009,11 @@ class BaseReader:
                 self.total_differs[person.key] = (hours_total, said)
             hours_total, any_hours = said, True
 
+        layout_total = self.layout_totals.get(person.key, {}).get(day)
+        if (getattr(person, "layout", "") == "productivity-summary"
+                and layout_total is not None):
+            hours_total, any_hours = round(layout_total, 2), True
+
         # Build the day's text ROW BY ROW, not column by column.
         #
         # Joining the whole work column and then bolting the whole notes
@@ -2985,8 +3037,11 @@ class BaseReader:
             project=joined("project"),
             work=work,
             hours=(f"{hours_total:g}" if any_hours else ""),
-            hours_raw=next((str(r.get("hours", "")).strip() for r in todays
-                            if str(r.get("hours", "")).strip()), ""),
+            hours_raw=(
+                f"{layout_total:g}" if layout_total is not None else
+                next((str(r.get("hours", "")).strip() for r in todays
+                      if str(r.get("hours", "")).strip()), "")
+            ),
             missing_columns=list(self.missing_columns.get(person.key, [])),
             # Only if THESE rows came from an estimate column. A person
             # whose doc estimates in one month and measures in another

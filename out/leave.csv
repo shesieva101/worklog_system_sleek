@@ -1,4 +1,4 @@
-﻿Date,Name,Email,Team,Type,Working day,Colour,Note,Source
+u{FEFF}﻿Date,Name,Email,Team,Type,Working day,Colour,Note,Source
 2026-10-02,Aadithyan Rajan,aadithyan@sievanetworks2.com,Ganesh Shenoy V N's Team,PST shift,yes,#ff9900,2,attendance
 2026-10-02,Aakash Saxena,aakash@sievanetworks2.com,Programming,PST shift,yes,#ff9900,2,attendance
 2026-10-02,Abhay Sharma,abhay.sharma@sievanetworks2.com,Ganesh Shenoy V N's Team,PST shift,yes,#ff9900,2,attendance
@@ -59,7 +59,6 @@
 2026-10-02,Venna Jaya Devi Sai Charan,saicharan@sievanetworks2.com,Praboo's Team,PST shift,yes,#ff9900,2,attendance
 2026-10-02,Vishnumaya R S,vishnumaya@sievanetworks2.com,Aditya Vikram Singh's Team,IST shift,yes,#00ff00,2,attendance
 2026-10-02,Yash Kapil,yash.kapil@sievanetworks2.com,Jessona Rajan's Team,Off day,no,#000000,,attendance
-2026-10-02,Zuby Naaz,zuby@sievanetworks2.com,Jessona Rajan's Team,PST shift,yes,#ff9900,2,attendance
 2026-10-03,Aadithyan Rajan,aadithyan@sievanetworks2.com,Ganesh Shenoy V N's Team,Off day,no,#000000,,attendance
 2026-10-03,Aakash Saxena,aakash@sievanetworks2.com,Programming,Off day,no,#000000,,attendance
 2026-10-03,Abhay Sharma,abhay.sharma@sievanetworks2.com,Ganesh Shenoy V N's Team,Off day,no,#000000,,attendance
@@ -122,7 +121,6 @@
 2026-10-03,Venna Jaya Devi Sai Charan,saicharan@sievanetworks2.com,Praboo's Team,Off day,no,#000000,,attendance
 2026-10-03,Vishnumaya R S,vishnumaya@sievanetworks2.com,Aditya Vikram Singh's Team,Off day,no,#000000,,attendance
 2026-10-03,Yash Kapil,yash.kapil@sievanetworks2.com,Jessona Rajan's Team,IST shift,yes,#00ff00,2,attendance
-2026-10-03,Zuby Naaz,zuby@sievanetworks2.com,Jessona Rajan's Team,Off day,no,#000000,,attendance
 2026-10-04,Aadithyan Rajan,aadithyan@sievanetworks2.com,Ganesh Shenoy V N's Team,Off day,no,#000000,,attendance
 2026-10-04,Aakash Saxena,aakash@sievanetworks2.com,Programming,Off day,no,#000000,,attendance
 2026-10-04,Abhay Sharma,abhay.sharma@sievanetworks2.com,Ganesh Shenoy V N's Team,Off day,no,#000000,,attendance
@@ -184,7 +182,6 @@
 2026-10-04,Venna Jaya Devi Sai Charan,saicharan@sievanetworks2.com,Praboo's Team,Off day,no,#000000,,attendance
 2026-10-04,Vishnumaya R S,vishnumaya@sievanetworks2.com,Aditya Vikram Singh's Team,Off day,no,#000000,,attendance
 2026-10-04,Yash Kapil,yash.kapil@sievanetworks2.com,Jessona Rajan's Team,IST shift,yes,#00ff00,3,attendance
-2026-10-04,Zuby Naaz,zuby@sievanetworks2.com,Jessona Rajan's Team,Off day,no,#000000,,attendance
 2026-10-01,Aadithyan Rajan,aadithyan@sievanetworks2.com,Ganesh Shenoy V N's Team,PST shift,yes,#ff9900,1,attendance
 2026-10-01,Aakash Saxena,aakash@sievanetworks2.com,Programming,PST shift,yes,#ff9900,1,attendance
 2026-10-01,Abhay Sharma,abhay.sharma@sievanetworks2.com,Ganesh Shenoy V N's Team,PST shift,yes,#ff9900,1,attendance
@@ -246,7 +243,6 @@
 2026-10-01,Venna Jaya Devi Sai Charan,saicharan@sievanetworks2.com,Praboo's Team,PST shift,yes,#ff9900,1,attendance
 2026-10-01,Vishnumaya R S,vishnumaya@sievanetworks2.com,Aditya Vikram Singh's Team,IST shift,yes,#00ff00,1,attendance
 2026-10-01,Yash Kapil,yash.kapil@sievanetworks2.com,Jessona Rajan's Team,IST shift,yes,#00ff00,1,attendance
-2026-10-01,Zuby Naaz,zuby@sievanetworks2.com,Jessona Rajan's Team,PST shift,yes,#ff9900,1,attendance
 2026-10-05,Aadithyan Rajan,aadithyan@sievanetworks2.com,Ganesh Shenoy V N's Team,PST shift,yes,#ff9900,3,attendance
 2026-10-05,Aakash Saxena,aakash@sievanetworks2.com,Programming,PST shift,yes,#ff9900,3,attendance
 2026-10-05,Abhay Sharma,abhay.sharma@sievanetworks2.com,Ganesh Shenoy V N's Team,PST shift,yes,#ff9900,3,attendance
@@ -308,7 +304,6 @@
 2026-10-05,Venna Jaya Devi Sai Charan,saicharan@sievanetworks2.com,Praboo's Team,PST shift,yes,#ff9900,3,attendance
 2026-10-05,Vishnumaya R S,vishnumaya@sievanetworks2.com,Aditya Vikram Singh's Team,IST shift,yes,#00ff00,3,attendance
 2026-10-05,Yash Kapil,yash.kapil@sievanetworks2.com,Jessona Rajan's Team,Off day,no,#000000,,attendance
-2026-10-05,Zuby Naaz,zuby@sievanetworks2.com,Jessona Rajan's Team,PST shift,yes,#ff9900,3,attendance
 2026-10-06,Aadithyan Rajan,aadithyan@sievanetworks2.com,Ganesh Shenoy V N's Team,PST shift,yes,#ff9900,4,attendance
 2026-10-06,Aakash Saxena,aakash@sievanetworks2.com,Programming,PST shift,yes,#ff9900,4,attendance
 2026-10-06,Abhay Sharma,abhay.sharma@sievanetworks2.com,Ganesh Shenoy V N's Team,PST shift,yes,#ff9900,4,attendance
@@ -371,7 +366,6 @@
 2026-10-06,Venna Jaya Devi Sai Charan,saicharan@sievanetworks2.com,Praboo's Team,PST shift,yes,#ff9900,4,attendance
 2026-10-06,Vishnumaya R S,vishnumaya@sievanetworks2.com,Aditya Vikram Singh's Team,IST shift,yes,#00ff00,4,attendance
 2026-10-06,Yash Kapil,yash.kapil@sievanetworks2.com,Jessona Rajan's Team,IST shift,yes,#00ff00,4,attendance
-2026-10-06,Zuby Naaz,zuby@sievanetworks2.com,Jessona Rajan's Team,PST shift,yes,#ff9900,4,attendance
 2026-10-07,Aadithyan Rajan,aadithyan@sievanetworks2.com,Ganesh Shenoy V N's Team,PST shift,yes,#ff9900,5,attendance
 2026-10-07,Aakash Saxena,aakash@sievanetworks2.com,Programming,PST shift,yes,#ff9900,5,attendance
 2026-10-07,Abhay Sharma,abhay.sharma@sievanetworks2.com,Ganesh Shenoy V N's Team,PST shift,yes,#ff9900,5,attendance
@@ -434,6 +428,7 @@
 2026-10-07,Venna Jaya Devi Sai Charan,saicharan@sievanetworks2.com,Praboo's Team,PST shift,yes,#ff9900,5,attendance
 2026-10-07,Vishnumaya R S,vishnumaya@sievanetworks2.com,Aditya Vikram Singh's Team,IST shift,yes,#00ff00,5,attendance
 2026-10-07,Yash Kapil,yash.kapil@sievanetworks2.com,Jessona Rajan's Team,IST shift,yes,#00ff00,5,attendance
+<<<<<<< HEAD
 2026-10-07,Zuby Naaz,zuby@sievanetworks2.com,Jessona Rajan's Team,PST shift,yes,#ff9900,5,attendance
 2026-10-08,Aadithyan Rajan,aadithyan@sievanetworks2.com,Ganesh Shenoy V N's Team,PST shift,yes,#ff9900,6,attendance
 2026-10-08,Aakash Saxena,aakash@sievanetworks2.com,Programming,PST shift,yes,#ff9900,6,attendance
@@ -498,6 +493,8 @@
 2026-10-08,Vishnumaya R S,vishnumaya@sievanetworks2.com,Aditya Vikram Singh's Team,IST shift,yes,#00ff00,6,attendance
 2026-10-08,Yash Kapil,yash.kapil@sievanetworks2.com,Jessona Rajan's Team,IST shift,yes,#00ff00,6,attendance
 2026-10-08,Zuby Naaz,zuby@sievanetworks2.com,Jessona Rajan's Team,PST shift,yes,#ff9900,6,attendance
+=======
+>>>>>>> eb66da3 (Removed Zuby)
 2026-10-09,Aadithyan Rajan,aadithyan@sievanetworks2.com,Ganesh Shenoy V N's Team,PST shift,yes,#ff9900,7,attendance
 2026-10-09,Aakash Saxena,aakash@sievanetworks2.com,Programming,PST shift,yes,#ff9900,7,attendance
 2026-10-09,Abhay Sharma,abhay.sharma@sievanetworks2.com,Ganesh Shenoy V N's Team,PST shift,yes,#ff9900,7,attendance
@@ -511,7 +508,11 @@
 2026-10-09,Anupam Kumar Singh,anupam.k@sievanetworks2.com,Programming,PST shift,yes,#ff9900,7,attendance
 2026-10-09,Aravind Hanumanthaiah,aravind@sievanetworks2.com,Vijay Pillai's Team,PST shift,yes,#ff9900,7,attendance
 2026-10-09,Arun Ravindran,arun.r@sievanetworks2.com,Vijay Pillai's Team,PST shift,yes,#ff9900,7,attendance
+<<<<<<< HEAD
 2026-10-09,Arya P S,arya.ps@sievanetworks2.com,Jessona Rajan's Team,IST shift,yes,#00ff00,7,attendance
+=======
+2026-10-09,Arya P S,arya.ps@sievanetworks2.com,Jessona Rajan's Team,Paid leave,no,#ff00ff,6.5,attendance
+>>>>>>> eb66da3 (Removed Zuby)
 2026-10-09,Avinash Kaur,avinash.kaur@sievanetworks2.com,Vijay Pillai's Team,PST shift,yes,#ff9900,7,attendance
 2026-10-09,Avoy Barik,avoy.barik@sievanetworks2.com,Jessona Rajan's Team,IST shift,yes,#00ff00,7,attendance
 2026-10-09,Celeste Victor,celeste@sievanetworks2.com,Ganesh Shenoy V N's Team,Off day,no,#000000,,attendance
@@ -530,7 +531,11 @@
 2026-10-09,Kalyani Viswanadha,kalyani.v@sievanetworks2.com,POOJA P R's Team,PST shift,yes,#ff9900,7,attendance
 2026-10-09,Karasala Tejaswini,tejaswini@sievanetworks2.com,POOJA P R's Team,Partial PST shift,yes,#00ffff,7,attendance
 2026-10-09,Karthika S R,karthika@sievanetworks2.com,Sapna's Team,IST shift,yes,#00ff00,7,attendance
+<<<<<<< HEAD
 2026-10-09,Krisha Amit Sadarangani,krishaasadarangani@gmail.com,Sharath Madanan Geetha's Team,PST shift,yes,#ff9900,7,attendance
+=======
+2026-10-09,Krisha Amit Sadarangani,krishaasadarangani@gmail.com,Sharath Madanan Geetha's Team,Unpaid leave,no,#ff0000,,attendance
+>>>>>>> eb66da3 (Removed Zuby)
 2026-10-09,Lisha Susan Jacob,lisha@sievanetworks2.com,Ganesh Shenoy V N's Team,Unpaid leave,no,#ff0000,,attendance
 2026-10-09,M Bhoomika,bhoomika@sievanetworks2.com,Programming,PST shift,yes,#ff9900,6,attendance
 2026-10-09,Madiri Sri Ram Teja,madirisreeram@sievanetworks2.com,Praboo's Team,Paid leave,no,#ff00ff,6.5,attendance
