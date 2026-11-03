@@ -1,1 +1,23 @@
-{}
+{
+  "Abhay Sharma <abhay.sharma@sievanetworks2.com>": {
+    "days": [
+      "2026-11-02"
+    ],
+    "email": "abhay.sharma@sievanetworks2.com",
+    "name": "Abhay Sharma"
+  },
+  "Devika Sanil <devika.sanil@sievanetworks2.com>": {
+    "days": [
+      "2026-11-02"
+    ],
+    "email": "devika.sanil@sievanetworks2.com",
+    "name": "Devika Sanil"
+  },
+  "Ripul Choudhary <ripul@sievanetworks2.com>": {
+    "days": [
+      "2026-11-02"
+    ],
+    "email": "ripul@sievanetworks2.com",
+    "name": "Ripul Choudhary"
+  }
+}
