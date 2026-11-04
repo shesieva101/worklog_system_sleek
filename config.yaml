@@ -338,7 +338,12 @@ email:
   # this one address instead of the real person, with the intended recipient
   # shown at the front of the subject line. Nothing reaches a colleague.
   # Set it to "" (empty) only when you are ready to go live for real.
-  redirect_all_to: ""
+  #
+  # TEST INSTANCE (worklog_system_sleek): every email is redirected to Sherin
+  # so nothing reaches a real colleague. send_only_to below also lists Sherin,
+  # because the redirect rewrites the recipient before that allow-list is
+  # checked — the two must agree or nothing would actually send.
+  redirect_all_to: "sherin.shibu@sievanetworks2.com"
 
   # A rollout in progress. Addresses listed here get their email FOR REAL;
   # everybody else's is still built and written to out/emails/ exactly as in
@@ -350,10 +355,11 @@ email:
   #
   # Empty = normal behaviour. Everything sends, or with --no-email
   # everything is filed.
-  # Live delivery is enabled for HR, Sapna and Praneeth only. Employee
-  # reminders remain disabled below, and all other team digests are held.
-  send_only_to: ["hr_india@sievanetworks2.com", "Sapna@sievanetworks2.com",
-                 "praneeth@sievanetworks2.com"]
+  # TEST INSTANCE: Sherin is the only allowed live recipient, and every email
+  # is redirected to Sherin above — so all of it lands in Sherin's inbox and
+  # nothing reaches a real colleague. (If the redirect above is ever cleared,
+  # this still caps live delivery to Sherin alone, as a second safety net.)
+  send_only_to: ["sherin.shibu@sievanetworks2.com"]
   send_manager_emails: true
   # Deliver selected team digests to this central recipient instead of the
   # individual manager. Leave empty to deliver each selected team's digest to
