@@ -1009,27 +1009,130 @@ def _hr_bar(done, total, colour) -> str:
             f'<tr>{cells}</tr></table>')
 
 
-def _hr_card(row) -> str:
-    """One team on the board — deliberately identical to the attached page.
+def _hr_needs_attention(member) -> bool:
+    """Whether this person is something HR has to do something about today.
 
-    The email and the attachment are the same board, so they have to look
-    like the same board. The one thing the email cannot do is act on a click,
-    so the way in says where it leads rather than pretending to be a button
-    that does nothing.
+    Managers were never asked to file, and a leave day was never expected, so
+    neither is a gap. Everyone else is attention if they didn't log, if their
+    doc couldn't be read, or if they logged but something was flagged.
+    """
+    if member.get("is_manager"):
+        return False
+    state = member.get("state")
+    if state in ("not_logged", "unreadable"):
+        return True
+    return state == "logged" and bool(member.get("flags"))
+
+
+def _hr_broken_status(member) -> str:
+    """Why a doc produced no day — the same words the attached board uses."""
+    if not (member.get("doc_url") or "").strip():
+        return "No doc link in the registry"
+    if member.get("problem_kind") == "moved":
+        return "Link no longer works"
+    if member.get("problem_kind") == "private":
+        return "Doc is not shared"
+    return "Doc could not be read"
+
+
+def _hr_person_line(member) -> str:
+    """One person who needs HR, inline in the email.
+
+    This is the whole point of the redesign: the name, what is wrong with
+    their day, the one line they wrote, and the way straight into their doc
+    are all here in the inbox. Nothing has to be downloaded and no team has to
+    be clicked into and backed out of to find out who needs chasing.
+    """
+    state = member.get("state")
+    name = member.get("name") or "—"
+    hours = str(member.get("hours") or "").strip()
+    flags = member.get("flags") or []
+
+    if state == "not_logged":
+        colour, status = RED, "Nothing logged today"
+    elif state == "unreadable":
+        colour, status = MUTED, _hr_broken_status(member)
+    else:                                   # logged, but flagged
+        colour = AMBER
+        status = f"Logged &middot; {esc(hours)}h" if hours else "Logged"
+
+    chips = ("".join(_chip(f, "amber") for f in flags)
+             if state == "logged" else "")
+
+    line = member.get("one_liner") or ""
+    if state == "unreadable":
+        line = (member.get("problem") or "").strip()
+        if not (member.get("doc_url") or "").strip():
+            line = ""
+    elif state == "not_logged":
+        line = (member.get("note") or "").strip()
+    line_html = (f'<div style="font-size:12.5px;line-height:18px;color:{MUTED};'
+                 f'padding:3px 0 0;overflow-wrap:anywhere;word-break:break-word">'
+                 f'{esc(line)}</div>' if line else "")
+
+    url = (member.get("doc_url") or "").strip()
+    # A real arrow character, not "&rarr;": _link escapes its text, so an HTML
+    # entity would be double-escaped and show up literally.
+    doc = (_link(url, "Open doc →", colour, bold=True)
+           if url.lower().startswith(("http://", "https://")) else "")
+    doc_cell = (f'<td align="right" valign="top" style="padding-left:12px;'
+                f'white-space:nowrap;font-size:12px">{doc}</td>' if doc else "")
+
+    return (
+        f'<tr><td style="padding:9px 0 0">'
+        f'<table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>'
+        f'<td width="3" style="width:3px;background:{colour};font-size:0;'
+        f'line-height:0">&nbsp;</td>'
+        f'<td style="padding:0 0 0 11px">'
+        f'<span style="font-size:13.5px;font-weight:700;color:{INK}">'
+        f'{esc(name)}</span>'
+        f'<span style="font-size:12.5px;font-weight:600;color:{colour}">'
+        f'&nbsp;&middot; {status}</span>'
+        f'{f"<div style=\"padding:5px 0 0\">{chips}</div>" if chips else ""}'
+        f'{line_html}</td>'
+        f'{doc_cell}'
+        f'</tr></table></td></tr>')
+
+
+def _hr_people_block(row, border) -> str:
+    """The attention people on a team, inline under its card.
+
+    Capped so one badly-missed day cannot turn the email into a wall — past
+    the cap it points at the full board, which is the one place the inbox
+    genuinely cannot reach (search and sort need code an inbox strips).
+    """
+    members = [m for m in (row.get("members") or []) if _hr_needs_attention(m)]
+    if not members:
+        return ""
+    cap = 10
+    shown, extra = members[:cap], max(0, len(members) - cap)
+    rows = "".join(_hr_person_line(m) for m in shown)
+    if extra:
+        rows += (f'<tr><td style="padding:10px 0 0;font-size:12px;'
+                 f'color:{FAINT}">+{extra} more &mdash; open the attached board'
+                 f' to see everyone.</td></tr>')
+    return (f'<table cellpadding="0" cellspacing="0" border="0" width="100%" '
+            f'style="margin:13px 0 0;padding-top:12px;'
+            f'border-top:1px solid {border}">{rows}</table>')
+
+
+def _hr_card(row) -> str:
+    """One team on the board, with the people who need HR shown inline.
+
+    The team line answers "which teams need me?" and, right under it, the
+    people who need chasing answer "who, and what do I do?" — name, what is
+    wrong, what they wrote, and a link straight into their doc. A clear team
+    stays a single quiet line. The attached board is still there for search
+    and sort, but reading the day no longer depends on opening it.
     """
     colour = _hr_tone(row)
     background = RED_BG if row["critical"] else "#ffffff"
     border = RED_LINE if row["critical"] else LINE
 
-    needs = row.get("needs_list") or ([row["needs"]] if row.get("needs") else [])
-    items = "".join(
-        f'<tr><td width="14" valign="top" style="width:14px;color:{FAINT};'
-        f'font-size:12.5px;line-height:19px">&bull;</td>'
-        f'<td style="font-size:12.5px;line-height:19px;color:{MUTED};'
-        f'padding:1px 0">{esc(n)}</td></tr>' for n in needs)
-    needs_html = (f'<table cellpadding="0" cellspacing="0" border="0" width="100%" '
-                  f'style="margin:12px 0 0;padding-top:11px;'
-                  f'border-top:1px solid {border}">{items}</table>' if items else "")
+    # The people who need HR, inline. This replaces both the old bulleted
+    # "needs" list and the "See N people in the attached board" line: the
+    # names, reasons, one-liners and doc links are now all here in the inbox.
+    people_html = _hr_people_block(row, border)
 
     away = row.get("off") or 0
     manager = (f'<span style="text-transform:none;letter-spacing:0;'
@@ -1037,13 +1140,6 @@ def _hr_card(row) -> str:
                f'&nbsp;{esc(row["manager"])}</span>' if row.get("manager")
                else f'<span style="text-transform:none;letter-spacing:0;'
                     f'font-size:12.5px;color:{RED}">&nbsp;no manager set</span>')
-
-    people = len(row.get("members") or [])
-    inside = (f'<div style="padding:12px 0 0;font-size:11.5px">'
-              f'<span style="color:{colour};font-weight:700">'
-              f'See {people} {"person" if people == 1 else "people"} &rarr;</span>'
-              f'<span style="color:{FAINT}">&nbsp;in the attached board</span>'
-              f'</div>' if people else "")
 
     return f"""<tr><td style="padding:0 0 12px">
  <table cellpadding="0" cellspacing="0" border="0" width="100%"
@@ -1067,8 +1163,7 @@ def _hr_card(row) -> str:
      </td>
    </tr></table>
    {_hr_bar(row['logged'], row['total'], colour)}
-   {needs_html}
-   {inside}
+   {people_html}
   </td></tr>
  </table></td></tr>"""
 
@@ -1180,8 +1275,9 @@ def hr_board_email(team_rows, day: date, totals, company: str,
 
     This is the same board as the attached file, drawn in email-safe HTML —
     opening the attachment should feel like the email carried on, not like
-    arriving somewhere else. What the email cannot do is act on a click, so
-    the people themselves live in the attachment.
+    arriving somewhere else. The one thing it adds over the attachment-only
+    version is that the people who need HR are shown inline under each team, so
+    reading the day no longer depends on opening and clicking through the file.
     """
     attention = [r for r in team_rows if r["critical"]]
     fine = [r for r in team_rows if not r["critical"]]
