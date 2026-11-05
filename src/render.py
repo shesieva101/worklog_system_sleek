@@ -1078,6 +1078,12 @@ def _hr_person_line(member) -> str:
     doc_cell = (f'<td align="right" valign="top" style="padding-left:12px;'
                 f'white-space:nowrap;font-size:12px">{doc}</td>' if doc else "")
 
+    # Built as its own string rather than inline in the return: a nested
+    # f-string with escaped quotes puts a backslash inside an f-string
+    # expression, which Python 3.11 (what the GitHub runner uses) rejects as a
+    # SyntaxError even though 3.12+ allows it.
+    chips_html = (f'<div style="padding:5px 0 0">{chips}</div>' if chips else "")
+
     return (
         f'<tr><td style="padding:9px 0 0">'
         f'<table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>'
@@ -1088,7 +1094,7 @@ def _hr_person_line(member) -> str:
         f'{esc(name)}</span>'
         f'<span style="font-size:12.5px;font-weight:600;color:{colour}">'
         f'&nbsp;&middot; {status}</span>'
-        f'{f"<div style=\"padding:5px 0 0\">{chips}</div>" if chips else ""}'
+        f'{chips_html}'
         f'{line_html}</td>'
         f'{doc_cell}'
         f'</tr></table></td></tr>')
