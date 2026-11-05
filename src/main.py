@@ -1543,29 +1543,6 @@ def run(day: date, dry_run: bool, cfg, no_email: bool = False,
             subject, html = render.manager_email(
                 name, team_entries, day, company, full_day=full_day,
                 recovered=None)
-            # The searchable, filterable version of the same digest travels
-            # as an attachment: an inbox strips the code that makes a filter
-            # filter, a browser does not.
-            page = digest_page.digest_page(
-                name, team_entries, day, company, full_day=full_day,
-                insight=panel(manager=manager_email))
-            team = (team_entries[0].person.team or name or "team").lower()
-            team = "".join(c if c.isalnum() else "-" for c in team).strip("-")
-            files = [(f"worklog-{team or 'team'}-{day.isoformat()}.html", page)]
-
-            # A recovered day travels as its own file, so it opens exactly
-            # like any other morning's board rather than as a special case.
-            for note in mine:
-                if not note["attached"]:
-                    continue
-                theirs = [e for e in
-                          next(r["entries"] for r in recovered_days
-                               if r["date"] == note["date"])
-                          if e.person.manager_email == manager_email]
-                files.append((
-                    f"worklog-{team or 'team'}-{note['date'].isoformat()}.html",
-                    digest_page.digest_page(name, theirs, note["date"],
-                                            company, full_day=full_day)))
             recipients = digest_recipients or [manager_email]
             cc = digest_cc_by_manager.get(
                 str(manager_email).strip().lower(), [])
@@ -1573,7 +1550,7 @@ def run(day: date, dry_run: bool, cfg, no_email: bool = False,
             cc = [address for address in cc
                   if address.strip().lower() not in
                   {address.strip().lower() for address in recipients}]
-            mailer.send(recipients, subject, html, files, cc)
+            mailer.send(recipients, subject, html, None, cc)
 
             if mine:
                 recovered_day = mine[0]["date"]
@@ -1587,19 +1564,8 @@ def run(day: date, dry_run: bool, cfg, no_email: bool = False,
                     name, recovered_entries, recovered_day, company,
                     full_day=full_day, recovered=mine)
                 recovered_subject = f"Recovered worklog — {recovered_subject}"
-                recovered_files = []
-                for note in mine:
-                    theirs = [e for e in
-                              next(r["entries"] for r in recovered_days
-                                   if r["date"] == note["date"])
-                              if e.person.manager_email == manager_email]
-                    recovered_files.append((
-                        f"worklog-{team or 'team'}-{note['date'].isoformat()}.html",
-                        digest_page.digest_page(
-                            name, theirs, note["date"], company,
-                            full_day=full_day)))
                 mailer.send(recipients, recovered_subject, recovered_html,
-                            recovered_files, cc)
+                            None, cc)
 
     if skipped_managers:
         # Said out loud every run. A manager who stops getting an email
@@ -1630,39 +1596,6 @@ def run(day: date, dry_run: bool, cfg, no_email: bool = False,
         # and the doubled address in the To line looks like a fault.
         recipients = list(dict.fromkeys(a.strip() for a in recipients if a.strip()))
 
-        # The clickable board travels as an attachment. It cannot be the email
-        # itself: mail clients strip the script that makes a team name lead
-        # anywhere. Opened from the inbox it behaves like a small site — click
-        # a team, see its people, press Back.
-        # full_day is what decides which figures on the cards are drawn in
-        # red. It is the same setting the managers' emails colour their bars
-        # from, so a short day looks short on both.
-        page = board_page.board_page(team_rows, day, totals, company,
-                                     panel(),
-                                     cfg["checks"].get("full_day_hours", 7.5))
-        files = [(f"worklog-board-{day.isoformat()}.html", page)]
-
-        # Each recovered day gets the same board it would have had that
-        # morning — no graphs on it, because the fortnight it would draw is
-        # the one already sitting on today's.
-        for note in recovered_days:
-            if not note["attached"]:
-                continue
-            past = note["entries"]
-            # A recovered day is read out of the Archive, which has no
-            # manager rows in it — so their cards carry no figure there, the
-            # same as they did before any of this.
-            past_rows = build_team_rows(past, people, cfg)
-            past_off = sum(1 for e in past if e.is_off)
-            files.append((
-                f"worklog-board-{note['date'].isoformat()}.html",
-                board_page.board_page(
-                    past_rows, note["date"],
-                    {"logged": sum(1 for e in past if e.is_logged),
-                     "total": len(past) - past_off, "off": past_off,
-                     "teams": len(past_rows)},
-                    company, None,
-                    cfg["checks"].get("full_day_hours", 7.5))))
         hr_board_cc = [
             str(address).strip()
             for address in (cfg["email"].get("hr_board_cc_recipients") or [])
@@ -1672,7 +1605,7 @@ def run(day: date, dry_run: bool, cfg, no_email: bool = False,
             address for address in hr_board_cc
             if address.lower() not in {recipient.lower() for recipient in recipients}
         ]
-        mailer.send(recipients, subject, html, files, hr_board_cc)
+        mailer.send(recipients, subject, html, None, hr_board_cc)
 
     if (not resend_only and attendance_today.get("read") and
             hasattr(writer, "write_leave")):

@@ -754,8 +754,7 @@ def _recovered_banner(recovered, paper, card, edge, ink, muted, faint,
             who = (f'<div style="padding:3px 0 0;font-size:12.5px;'
                    f'color:{muted}">Everybody logged that day.</div>')
 
-        where = ("its own board is attached" if day.get("attached")
-                 else "click that day on the chart in the attached board")
+        where = "recorded in archive"
         lines += (f'<tr><td style="padding:7px 0 0">'
                   f'<div style="font-size:13.5px;color:{ink}">'
                   f'<b>{esc(day["date"].strftime("%A %d %B"))}</b> '
@@ -1036,12 +1035,11 @@ def _hr_broken_status(member) -> str:
 
 
 def _hr_person_line(member) -> str:
-    """One person who needs HR, inline in the email.
+    """One person in the HR board email, inline under their team card.
 
-    This is the whole point of the redesign: the name, what is wrong with
-    their day, the one line they wrote, and the way straight into their doc
-    are all here in the inbox. Nothing has to be downloaded and no team has to
-    be clicked into and backed out of to find out who needs chasing.
+    The name, status, flags, one-line summary, and direct link into their doc
+    are all here in the inbox so that everything can be viewed and opened in
+    the single page itself.
     """
     state = member.get("state")
     name = member.get("name") or "—"
@@ -1052,8 +1050,14 @@ def _hr_person_line(member) -> str:
         colour, status = RED, "Nothing logged today"
     elif state == "unreadable":
         colour, status = MUTED, _hr_broken_status(member)
-    else:                                   # logged, but flagged
+    elif state in ("on_leave", "off") or member.get("leave"):
+        colour = MUTED
+        status = f"On leave &middot; {esc(member.get('leave') or 'Off')}"
+    elif flags:
         colour = AMBER
+        status = f"Logged &middot; {esc(hours)}h" if hours else "Logged"
+    else:                                   # logged, clean
+        colour = GREEN
         status = f"Logged &middot; {esc(hours)}h" if hours else "Logged"
 
     chips = ("".join(_chip(f, "amber") for f in flags)
@@ -1101,35 +1105,34 @@ def _hr_person_line(member) -> str:
 
 
 def _hr_people_block(row, border) -> str:
-    """The attention people on a team, inline under its card.
+    """The people on a team, inline under its card.
 
-    Capped so one badly-missed day cannot turn the email into a wall — past
-    the cap it points at the full board, which is the one place the inbox
-    genuinely cannot reach (search and sort need code an inbox strips).
+    All team members are viewable inline so the entire day can be inspected
+    and any doc opened from this single email with no attachments.
+    Attention people (unreadable, not logged, flagged) are sorted first,
+    followed by clean entries and leave entries.
     """
-    members = [m for m in (row.get("members") or []) if _hr_needs_attention(m)]
+    members = [m for m in (row.get("members") or []) if not m.get("is_manager")]
     if not members:
         return ""
-    cap = 10
-    shown, extra = members[:cap], max(0, len(members) - cap)
-    rows = "".join(_hr_person_line(m) for m in shown)
-    if extra:
-        rows += (f'<tr><td style="padding:10px 0 0;font-size:12px;'
-                 f'color:{FAINT}">+{extra} more &mdash; open the attached board'
-                 f' to see everyone.</td></tr>')
+    attention = [m for m in members if _hr_needs_attention(m)]
+    clean = [m for m in members if not _hr_needs_attention(m) and m.get("state") == "logged"]
+    off = [m for m in members if not _hr_needs_attention(m) and m.get("state") != "logged"]
+
+    ordered = attention + clean + off
+    rows = "".join(_hr_person_line(m) for m in ordered)
     return (f'<table cellpadding="0" cellspacing="0" border="0" width="100%" '
             f'style="margin:13px 0 0;padding-top:12px;'
             f'border-top:1px solid {border}">{rows}</table>')
 
 
 def _hr_card(row) -> str:
-    """One team on the board, with the people who need HR shown inline.
+    """One team on the board, with its people shown inline.
 
     The team line answers "which teams need me?" and, right under it, the
-    people who need chasing answer "who, and what do I do?" — name, what is
-    wrong, what they wrote, and a link straight into their doc. A clear team
-    stays a single quiet line. The attached board is still there for search
-    and sort, but reading the day no longer depends on opening it.
+    people answer "who, what did they do, and what do I do?" — name, status,
+    what they wrote, and a link straight into their doc. Everything is
+    viewable and openable on this single page with no attachments needed.
     """
     colour = _hr_tone(row)
     background = RED_BG if row["critical"] else "#ffffff"
@@ -1358,10 +1361,9 @@ def hr_board_email(team_rows, day: date, totals, company: str,
 
    <tr><td style="padding:10px 4px 0;text-align:center;font-size:11.5px;
                   line-height:18px;color:{FAINT}">
-     <b style="color:{MUTED}">Open the attached board</b> to click a team and
-     see its people with their One Stop Doc links.<br>
-     {esc(company)} &middot; the <b>Today</b> tab has every one-line summary,
-     <b>Look up</b> has any person or date.</td></tr>
+     <b style="color:{MUTED}">Every team and member is viewable above</b> &mdash;
+     click <b>Open doc &rarr;</b> beside any person to open their One Stop Doc directly.<br>
+     {esc(company)} &middot; {esc(day.strftime('%A %d %B %Y'))}</td></tr>
   </table>
  </td></tr></table></body></html>"""
     return subject, html
