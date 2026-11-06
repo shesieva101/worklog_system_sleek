@@ -299,6 +299,10 @@ def _yearless_date(plain, today=None):
 # A run of exactly 8 digits (13082026) or 6 (130826) with nothing either side.
 _COMPACT_DATE = re.compile(r"(?<!\d)(\d{8}|\d{6})(?!\d)")
 
+# Dates where a separator was missed between day and month: "0511/2026", "0511-2026".
+_ONE_SEP_DATE = re.compile(rf"(?<!\d)(\d{{3,4}})\s*{_SEP}\s*(20\d{{2}}|19\d{{2}}|\d{{2}})(?!\d)")
+_ONE_SEP_YMD = re.compile(rf"(?<!\d)(20\d{{2}}|19\d{{2}})\s*{_SEP}\s*(\d{{3,4}})(?!\d)")
+
 
 # A whole cell that is nothing but a numeric date: "04/09/2026", "9-4-26",
 # "24 08 2026". Only whole cells count as evidence about how a doc writes
@@ -514,6 +518,40 @@ def parse_date(value, day_first=True):
         if spaced:
             first, second, third = (int(g) for g in spaced.groups())
             return _pick_date(first, second, third, hint, day_first)
+
+        # "0511/2026" — a date with only one separator where the slash between
+        # day and month was accidentally omitted.
+        one_sep = _ONE_SEP_DATE.search(text)
+        if one_sep:
+            first, second = one_sep.groups()
+            y = int(second)
+            year = y + 2000 if y < 100 else y
+            if len(first) == 4:
+                pairs = [(int(first[0:2]), int(first[2:4])),
+                         (int(first[2:4]), int(first[0:2]))]
+            else:
+                pairs = [(int(first[0:1]), int(first[1:3])),
+                         (int(first[0:2]), int(first[2:3]))]
+            for day, month in pairs:
+                found = _pick_date(day, month, year, hint, day_first)
+                if found:
+                    return found
+
+        one_sep_ymd = _ONE_SEP_YMD.search(text)
+        if one_sep_ymd:
+            first, second = one_sep_ymd.groups()
+            year = int(first)
+            if len(second) == 4:
+                pairs = [(int(second[0:2]), int(second[2:4])),
+                         (int(second[2:4]), int(second[0:2]))]
+            else:
+                pairs = [(int(second[0:1]), int(second[1:3])),
+                         (int(second[0:2]), int(second[2:3]))]
+            for day, month in pairs:
+                found = _pick_date(day, month, year, hint, day_first)
+                if found:
+                    return found
+
         return None
 
     first, second, third = (int(g) for g in match.groups())
@@ -722,18 +760,58 @@ def is_ambiguous_date(value) -> bool:
     if _text_date(text) is not None:
         return False        # a month written in words can only be read one way
     match = _NUMERIC_DATE.search(text) or _SPACED_DATE.match(text)
-    if not match or len(match.group(1)) == 4:
-        return False
-    first, second, third = (int(g) for g in match.groups())
-    year = third + 2000 if third < 100 else third
-    valid = 0
-    for day, month in ((first, second), (second, first)):
-        try:
-            date(year, month, day)
-            valid += 1
-        except ValueError:
-            pass
-    return valid > 1
+    if match and len(match.group(1)) != 4:
+        first, second, third = (int(g) for g in match.groups())
+        year = third + 2000 if third < 100 else third
+        valid = 0
+        for day, month in ((first, second), (second, first)):
+            try:
+                date(year, month, day)
+                valid += 1
+            except ValueError:
+                pass
+        return valid > 1
+
+    one_sep = _ONE_SEP_DATE.search(text)
+    if one_sep:
+        first, second = one_sep.groups()
+        y = int(second)
+        year = y + 2000 if y < 100 else y
+        if len(first) == 4:
+            pairs = [(int(first[0:2]), int(first[2:4])),
+                     (int(first[2:4]), int(first[0:2]))]
+        else:
+            pairs = [(int(first[0:1]), int(first[1:3])),
+                     (int(first[0:2]), int(first[2:3]))]
+        valid = 0
+        for day, month in pairs:
+            try:
+                date(year, month, day)
+                valid += 1
+            except ValueError:
+                pass
+        return valid > 1
+
+    one_sep_ymd = _ONE_SEP_YMD.search(text)
+    if one_sep_ymd:
+        first, second = one_sep_ymd.groups()
+        year = int(first)
+        if len(second) == 4:
+            pairs = [(int(second[0:2]), int(second[2:4])),
+                     (int(second[2:4]), int(second[0:2]))]
+        else:
+            pairs = [(int(second[0:1]), int(second[1:3])),
+                     (int(second[0:2]), int(second[2:3]))]
+        valid = 0
+        for day, month in pairs:
+            try:
+                date(year, month, day)
+                valid += 1
+            except ValueError:
+                pass
+        return valid > 1
+
+    return False
 
 
 def norm(text: str) -> str:
