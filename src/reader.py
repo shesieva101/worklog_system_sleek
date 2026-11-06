@@ -1415,6 +1415,18 @@ def looks_like_estimate(header: str) -> bool:
     """Does this heading name intended time rather than spent time?"""
     return bool(_ESTIMATE_WORDS.search(str(header or "")))
 
+# Headings that say the column holds MINUTES rather than hours. A bare number
+# in such a column is 40 minutes, not 40 hours — which is otherwise silently
+# discarded by the sanity check that rejects anything > 24 hours.
+# Examples: "ETA (min)", "Duration (mins)", "Time (minutes)", "Min".
+_MINUTES_COLUMN = re.compile(
+    r"(?:^|[\s(])\s*(?:min(?:ute)?s?)\s*(?:$|[)\s])", re.I)
+
+
+def looks_like_minutes_column(header: str) -> bool:
+    """Does this heading say the column is in minutes rather than hours?"""
+    return bool(_MINUTES_COLUMN.search(str(header or "")))
+
 def looks_like_plain_hours(value) -> bool:
     """A bare number that would be a sensible number of hours.
 
@@ -1675,6 +1687,9 @@ class BaseReader:
         self.total_differs: dict[str, tuple] = {}
         # person.key -> report-date totals from a roster-selected layout.
         self.layout_totals: dict[str, dict[date, float]] = {}
+        # person.key -> {header row of each block whose hours column is in
+        # MINUTES rather than hours. A bare "40" there is 40 min, not 40 hrs.}
+        self.minutes_blocks: dict[str, set] = {}
         # person.key -> [(sheet row number, mapping)] when a doc's header
         # changes partway down, which means its columns moved
         self.header_changes: dict[str, list] = {}
@@ -2117,9 +2132,15 @@ class BaseReader:
             # that has none. The whole September tab then read as a section
             # layout with no dates in it and yielded nothing, while the
             # months he HAD headed read perfectly.
-            if any(whole_cell_date(str(c), day_first) for c in row if c):
-                continue
             mapping = self._looks_like_headers(row, person)
+            # Some section-style worklogs put the date banner and the table
+            # headings on the same row, e.g. "#11/05/2026 | Task | ... |
+            # Time". It is still a header when several cells clearly map to
+            # fields; only reject date-bearing rows that do not look like
+            # headings at all.
+            if (any(whole_cell_date(str(c), day_first) for c in row if c)
+                    and len(mapping) < 2):
+                continue
             if len(mapping) > best_score:
                 best_at, best_map, best_score = i, mapping, len(mapping)
 
@@ -2205,6 +2226,15 @@ class BaseReader:
         # a moment earlier, Nivas's doc looked like it had no date column, was
         # read as a section layout, and none of the dates his rows carry were
         # ever looked at.
+        # A workbook may change layout over time. Prefer the earliest block
+        # with an explicit date column, because that is normally the current
+        # template at the top of the sheet; falling back to the last block
+        # would let an old banner-style section hide newer dated rows.
+        if "date" not in best_map:
+            dated = next((m for _, m in blocks if "date" in m), None)
+            if dated is not None:
+                best_map = dated
+
         if forced in ("rows", "sections"):
             layout = forced
         else:
@@ -2448,6 +2478,14 @@ class BaseReader:
                     # to the half hour.
                     self.estimated_blocks.setdefault(person.key, set()).add(start)
                     break
+
+        # If the chosen hours column header explicitly says "minutes" (e.g.
+        # "ETA (min)", "Duration (mins)"), bare numbers in it are minutes, not
+        # hours. Track which blocks this applies to so _parse_rows and
+        # _parse_sections can convert at read time.
+        final_hours_col = mapping.get("hours")
+        if final_hours_col and looks_like_minutes_column(final_hours_col):
+            self.minutes_blocks.setdefault(person.key, set()).add(start)
 
         # Deliberately NOT stopped at the block. Which column holds the dates
         # is a property of the sheet, not of one table in it — and a doc that
@@ -2793,6 +2831,8 @@ class BaseReader:
 
         estimated = (self.estimated_blocks.get(person.key, set())
                      if person is not None else set())
+        in_minutes = (self.minutes_blocks.get(person.key, set())
+                      if person is not None else set())
         upcoming = list(blocks)
         start, mapping = upcoming.pop(0)
         indexes = self._index_map(values[start], mapping)
@@ -2814,6 +2854,28 @@ class BaseReader:
             blanks = 0
             row = {f: clean_cell(raw[i] if i < len(raw) else "")
                    for f, i in indexes.items()}
+            # If the hours column explicitly says "(min)", bare numbers are
+            # minutes. Convert to hours before the rest of the pipeline sees
+            # them, so "40" becomes "0.6667 hrs" rather than 40 hours which
+            # would exceed the 24-hour sanity cap and be silently dropped.
+            if start in in_minutes and row.get("hours"):
+                raw_h = row["hours"]
+                val = parse_hours(raw_h, precision=6)
+                if val is None:
+                    # Try reading as a plain integer/float of minutes.
+                    try:
+                        mins = float(raw_h)
+                        row["hours"] = str(round(mins / 60, 6))
+                    except ValueError:
+                        pass
+                elif not says_duration(raw_h):
+                    # Already parsed as hours (had a unit like "2h") — keep as-is.
+                    # But a bare number like "40" parsed as 40 hours is wrong here.
+                    try:
+                        mins = float(raw_h)
+                        row["hours"] = str(round(mins / 60, 6))
+                    except ValueError:
+                        pass
             if is_totals_row(row.get("work", ""), row.get("hours", "")):
                 # Not counted as a task, but not thrown away either: the
                 # figure a person writes on their own totals line is their
@@ -2908,7 +2970,17 @@ class BaseReader:
         """
         head = values[header_at] if header_row is None else header_row
         indexes = self._index_map(head, mapping)
-        current_date, ambiguous, out = None, False, []
+        # A section header can carry its date banner in the same row as the
+        # column names. That row was already selected as the header, so its
+        # date is safe to use as the section's opening date.
+        current_date = next(
+            (whole_cell_date(str(cell), day_first)
+             for cell in head if str(cell).strip()
+             and whole_cell_date(str(cell), day_first)),
+            None)
+        ambiguous, out = False, []
+        in_minutes = (self.minutes_blocks.get(person.key, set())
+                      if person is not None else set())
         # Every banner as it is met, with the same cell read the other way
         # round beside it, so the order of the whole sheet can settle any
         # banner that could be read two ways. See resequence().
@@ -2935,14 +3007,29 @@ class BaseReader:
                     current_date, taking = None, False
                 continue
 
+            header_date = next(
+                (whole_cell_date(str(cell), day_first)
+                 for cell in raw if str(cell).strip()
+                 and whole_cell_date(str(cell), day_first)),
+                None)
             if self._signature(raw) in known:
                 indexes = self._index_map(
                     raw, self._looks_like_headers(raw, person))
+                if header_date:
+                    current_date = header_date
+                    taking = False
                 continue
             headers_here = self._is_header_row(raw, person)
+            if not headers_here and header_date:
+                candidate = self._looks_like_headers(raw, person)
+                if len(candidate) >= 2:
+                    headers_here = candidate
             if headers_here:
                 known.add(self._signature(raw))
                 indexes = self._index_map(raw, headers_here)
+                if header_date:
+                    current_date = header_date
+                    taking = False
                 continue
 
             banner = self._banner_date(raw, day_first)
@@ -2960,6 +3047,12 @@ class BaseReader:
 
             row = {f: clean_cell(raw[i] if i < len(raw) else "")
                    for f, i in indexes.items()}
+            # Convert bare minutes to hours when the column header says "(min)".
+            if header_at in in_minutes and row.get("hours") and not says_duration(row["hours"]):
+                try:
+                    row["hours"] = str(round(float(row["hours"]) / 60, 6))
+                except ValueError:
+                    pass
             if is_totals_row(row.get("work", ""), row.get("hours", "")):
                 # Not counted as a task, but not thrown away either: the
                 # figure a person writes on their own totals line is their
