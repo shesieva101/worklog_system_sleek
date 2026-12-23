@@ -514,6 +514,103 @@ def settle_day(when: date, people, reader, writer, service, cfg,
     return entries, settled, still
 
 
+def short_logged_days(history, day: date, cfg) -> list:
+    """Past days archived as `logged` but with barely any hours on them.
+
+    The catch-up above only repairs days the Archive has NO rows for; a day
+    that already has a row is taken as done. That leaves the doc written up
+    late uncorrected. A night-shift worker opens the day with a one-line
+    "checking mail" entry of a few minutes; the morning run reads yesterday
+    while that is all there is and files the day as logged with 0.08h; the
+    real hours are written up afterwards and never read, because the day is
+    no longer empty.
+
+    So a day logged with less than `reread_below_hours` against anyone, inside
+    the window, is handed back to be read again. Like pending_days this simply
+    keeps trying within the window rather than modelling when a doc is
+    "finished" — a day that genuinely only held a few minutes is read a few
+    more times and then falls out of the window, which costs a read and
+    changes nothing.
+    """
+    run = cfg.get("run") or {}
+    if not run.get("reread_short_days", True):
+        return []
+    window = int(run.get("reread_days", 7) or 0)
+    if window <= 0:
+        return []
+    below = float(run.get("reread_below_hours", 1.0) or 0)
+    at_date = render.ARCHIVE_HEADERS.index("Date")
+    at_state = render.ARCHIVE_HEADERS.index("State")
+    at_hours = render.ARCHIVE_HEADERS.index("Hours")
+    found = set()
+    for row in history or []:
+        if not row or len(row) <= at_hours:
+            continue
+        if str(row[at_state]).strip().lower() != "logged":
+            continue
+        try:
+            when = date.fromisoformat(str(row[at_date]).strip()[:10])
+        except ValueError:
+            continue
+        if when >= day or (day - when).days > window:
+            continue
+        hrs = reader_module.parse_hours(str(row[at_hours]))
+        if hrs is not None and hrs < below:
+            found.add(when)
+    return sorted(found)
+
+
+def refresh_short_day(when: date, people, reader, writer, cfg) -> int:
+    """Re-read a day that logged almost nothing; raise anyone who has grown.
+
+    Returns how many people's figures were raised. Surgical on purpose: it
+    reads only the people whose row is below the threshold, swaps in a fresh
+    row ONLY when the new reading is both logged and larger, and leaves every
+    other row of that day exactly as it was. A re-read that comes back the
+    same or smaller is ignored, so a day is never quietly reduced by a doc
+    that was edited down afterwards. No nudge is sent — a day read once is not
+    chased again for being read a second time.
+    """
+    below = float((cfg.get("run") or {}).get("reread_below_hours", 1.0) or 0)
+    at_name = render.ARCHIVE_HEADERS.index("Name")
+    at_state = render.ARCHIVE_HEADERS.index("State")
+    at_hours = render.ARCHIVE_HEADERS.index("Hours")
+    stamp = when.isoformat()
+
+    # This day's rows, in order, kept as a working copy to splice into.
+    day_rows = [list(r) for r in writer.archive_history()
+                if r and str(r[0]).strip()[:10] == stamp]
+    if not day_rows:
+        return 0
+    by_name = {}
+    for row in day_rows:
+        if len(row) > at_hours:
+            by_name.setdefault(str(row[at_name]).strip(), row)
+
+    lookback = max(cfg["checks"]["repeat_lookback_entries"],
+                   cfg["checks"].get("streak_lookback_days", 60))
+    raised = 0
+    for person in people:
+        row = by_name.get(person.name.strip())
+        if row is None or str(row[at_state]).strip().lower() != "logged":
+            continue
+        old = reader_module.parse_hours(str(row[at_hours]))
+        if old is None or old >= below:
+            continue
+        entry = reader.entry_for(person, when)
+        checks.run_all(entry, reader.history_for(person, before=when,
+                                                 limit=lookback), cfg)
+        new = reader_module.parse_hours(str(entry.hours))
+        if not entry.is_logged or new is None or new <= old:
+            continue
+        day_rows[day_rows.index(row)] = render.archive_rows([entry])[0]
+        raised += 1
+
+    if raised:
+        writer.append_archive(day_rows, when)
+    return raised
+
+
 def recovered_note(when: date, entries, attached: bool) -> dict:
     """One repaired day, in the shape both boards draw their banner from."""
     expected = [e for e in entries if not e.is_off]
@@ -881,6 +978,33 @@ def run(day: date, dry_run: bool, cfg, no_email: bool = False,
                 print(f"    !! {when} could not be settled — "
                       f"{reader_module.describe_api_error(exc)}")
         if waiting:
+            print()
+
+    # --- days that logged almost nothing, re-read in case the rest was -------
+    #     written up after the run that first read them -----------------------
+    #
+    # Separate again from both loops above: these days WERE run and are NOT
+    # empty — they hold a row with a few minutes on it, the opening line of a
+    # doc whose real hours were written up later (a night shift ending after
+    # the morning run, a doc filled in at the end of the day). Nothing else
+    # would ever read them again, so the 0.08h first snapshot would stand for
+    # good. No email is sent, and a figure is only ever raised.
+    if catch_up and not dry_run:
+        try:
+            short = short_logged_days(writer.archive_history(), day, cfg)
+        except Exception as exc:                              # noqa: BLE001
+            print(f"  (could not check for short days to re-read — {exc})\n")
+            short = []
+        for when in short:
+            try:
+                raised = refresh_short_day(when, people, reader, writer, cfg)
+                if raised:
+                    print(f"    !! RE-READ  {when} — {raised} short day(s) "
+                          f"raised, the rest now written up")
+            except Exception as exc:                          # noqa: BLE001
+                print(f"    !! {when} could not be re-read — "
+                      f"{reader_module.describe_api_error(exc)}")
+        if short:
             print()
 
     print(f"{company} — worklog for {day.strftime('%A %d %B %Y')}")

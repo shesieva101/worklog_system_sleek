@@ -462,6 +462,26 @@ run:
   # and points at the chart, which already carries them. Eight files in one
   # email means the one that matters gets lost among seven nobody asked for.
   attach_recovered_days: 3
+  # Re-reading a day that logged almost nothing.
+  #
+  # Only EMPTY days are repaired by catch_up above; a day that already had a
+  # row is treated as done and never looked at again. That is wrong for the
+  # doc filled in late. A night-shift worker opens the day with a one-line
+  # "checking mail" entry of a few minutes, the 9am run reads yesterday while
+  # that is still all there is, and the day goes into the Archive as LOGGED
+  # with 0.08h on it — then the real seven or eight hours are written up after
+  # the run, and nothing ever reads them, because the day no longer looks
+  # empty.
+  #
+  # So within the window below, a day archived as logged with fewer than
+  # `reread_below_hours` hours against someone is read again. If they have
+  # since filled the rest in, their figure is raised to match. It ONLY ever
+  # raises a figure, never lowers one, touches nobody else's row for that day,
+  # and sends no email — it is a quiet correction, not a fresh report. Set
+  # reread_short_days false to switch it off.
+  reread_short_days: true
+  reread_below_hours: 1.0
+  reread_days: 7
 
 # --- Managers' own worklogs -------------------------------------------------
 #
