@@ -164,6 +164,23 @@ def _cell_text(value, number_format="", order="") -> str:
     if isinstance(value, (datetime, date)) and not isinstance(value, clock):
         when = value if isinstance(value, datetime) else datetime(
             value.year, value.month, value.day)
+        # A small whole number typed into a cell that is FORMATTED as a date
+        # comes back from openpyxl as a 1900-era datetime: Excel's epoch, where
+        # serial 1 is 1900-01-01, 2 is 1900-01-02, and so on. It is almost
+        # always an "Sl. No" column — 1, 2, 3 … — whose cells someone formatted
+        # as dates by accident. A worklog never records a day in January 1900,
+        # and left as a 1900 date it is poison: a whole column of them looks
+        # like the sheet's DATE column, so the layout is read as date-per-row
+        # and every task row appears to open a new day — which is how a full
+        # eight-hour day collapsed to the single five-minute row above it.
+        # Rendered as the integer it really is, the column reads as the row
+        # numbers it always was, and nothing downstream mistakes it for a date.
+        if when.year < 1901:
+            try:
+                from openpyxl.utils.datetime import to_excel
+                return str(int(round(to_excel(when))))
+            except Exception:                              # noqa: BLE001
+                return str(when.year)
         # The order the DOC uses, not the order this one cell happens to
         # carry. See dominant_order() — a single cell formatted differently
         # from the 250 around it is a formatting accident, not a different
