@@ -1,1 +1,16 @@
-{}
+{
+  "Naresh Kumawat <naresh.k@sievanetworks2.com>": {
+    "days": [
+      "2027-01-01"
+    ],
+    "email": "naresh.k@sievanetworks2.com",
+    "name": "Naresh Kumawat"
+  },
+  "Sharath Madanan Geetha <sharath.madan@sievanetworks2.com>": {
+    "days": [
+      "2027-01-01"
+    ],
+    "email": "sharath.madan@sievanetworks2.com",
+    "name": "Sharath Madanan Geetha"
+  }
+}
